@@ -5,14 +5,17 @@ import PlaceLabel from './PlaceLabel.vue'
 import SideLabel from './SideLabel.vue'
 
 // The result of a play that wasn't cooperative: every side with its place and points.
-defineProps<{ sides: Side[] }>()
+defineProps<{
+  sides: Side[]
+  linked?: boolean // the players link to their profile
+}>()
 </script>
 
 <template>
   <ol>
     <li v-for="side in sides" :key="side.playerIds.join()">
       <PlaceLabel :place="side.position" />
-      <SideLabel :player-ids="side.playerIds" />
+      <SideLabel :player-ids="side.playerIds" :linked />
       <span v-if="side.score !== null" class="score">{{ formatScore(side.score) }}</span>
     </li>
   </ol>

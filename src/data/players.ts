@@ -1,7 +1,7 @@
 import { collection, doc, type Transaction } from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
-import { compareNames, formatList } from '../format'
+import { compareNames, formatList, listParts } from '../format'
 import type { Picture } from '../picture'
 import { text } from '../text'
 import { liveList } from './live'
@@ -30,6 +30,15 @@ export function playerById(id: string) {
 /** "Ada, Pip en Noor" */
 export function namesOf(ids: string[]) {
   return formatList(ids.map((id) => playerById(id)?.name ?? text.players.unknown))
+}
+
+/** The same text in parts, with the ID for the name of a player who exists. */
+export function namePartsOf(ids: string[]): { text: string; id?: string }[] {
+  const left = [...ids]
+  return listParts(ids.map((id) => namesOf([id]))).map(({ type, value }) => {
+    const id = type === 'element' ? left.shift() : undefined
+    return { text: value, id: id && playerById(id) ? id : undefined }
+  })
 }
 
 /** The same check as in the rules: your own player, or any player as admin. */
