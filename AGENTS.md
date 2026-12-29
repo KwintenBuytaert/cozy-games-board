@@ -7,7 +7,8 @@ A place to collect simple, formatted rules for board games, and to track plays d
 
 - Place decides everything; there are no score formulas. A game is scored by order, by highest
   points or by lowest points.
-- A game lists the modes it supports: solo, teams, cooperative. Every play chooses one.
+- A game lists the modes it supports: solo, teams, cooperative. Every play chooses one. The first in the
+  list is the default, chosen in advance in the wizard.
 - Each session has its own leaderboard, with metrics such as wins, win rate and average ranking.
   There is no leaderboard across sessions.
 - Metrics are stored and updated when a play is saved, not recomputed on each visit.
@@ -31,7 +32,8 @@ has the metrics and the sorting.
 A player's page shows their metrics, relations (`src/relations.ts`: nemesis, squire and who they played
 with most) and own history in the current session. The figures come from the participant document that is
 already loaded, so they cost no extra reads.
-The menu and the sign-in screen have an install button (`src/install.ts`).
+The menu and the sign-in screen have an install button (`src/install.ts`) and "Weergave": three color
+combinations, and light, dark or automatic, remembered per device (`src/theme.ts`).
 From Beheer, the admin can recalculate a session and merge two players who are the same person:
 `src/data/maintenance.ts` with the pure `src/maintenance.ts`. A merge takes many transactions; every step
 must stay safe to repeat, because running it again is how an interrupted one is finished. Something new that
@@ -127,6 +129,10 @@ can't run it, say so and ask the owner to.
   comments and commits are in English.
 - **Lists:** follow a collection with `liveList()` (`src/data/live.ts`), wrap it in `LiveContent.vue`,
   and use the `.list` and `.row` styles in `src/app.css`: compact rows, not a card per item.
+- **Colors and buttons:** all colors are tokens in `src/app.css`; `tests/unit/contrast.test.js` checks them
+  for every theme. Only the one main button of a screen is solid, the rest is `class="quiet"`.
+- **Dialogs:** use `ModalDialog.vue`, `ChoiceDialog.vue` or `ConfirmDialog.vue`, never a bare `<dialog>`.
+- **Icons:** after changing `public/icon.svg`, run `node scripts/make-icons.js` for the phone icons.
 - **Offline:** `src/sw.js` is a template. `vite.config.js` fills in the version and file list at
   build time. Don't load code with `import()`: a tab left open during an update would fail.
 - **Browser storage:** all projects on `kwintenbuytaert.github.io` share it. Prefix every key and
