@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f7f2, #17211c);
+  --text: light-dark(#1d2b24, #e6eee8);
+  --muted: light-dark(#53655b, #9fb2a7);
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
