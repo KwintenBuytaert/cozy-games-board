@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { account, signOut } from './account'
+import InstallButton from './components/InstallButton.vue'
 import { route } from './router'
 import { availableLinks } from './routes'
 import { text } from './text'
@@ -40,6 +41,7 @@ defineExpose({
           >
         </li>
       </ul>
+      <InstallButton />
       <div class="account">
         <p class="small">{{ text.account.signedInAs(account.name) }}</p>
         <button class="quiet" @click="signOut">{{ text.account.signOut }}</button>
