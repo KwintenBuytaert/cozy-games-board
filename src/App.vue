@@ -2,6 +2,7 @@
 import { account, signIn, signOut } from './account'
 import AppShell from './AppShell.vue'
 import InstallButton from './components/InstallButton.vue'
+import ThemeButton from './components/ThemeButton.vue'
 import Toast from './components/Toast.vue'
 import { text } from './text'
 </script>
@@ -33,6 +34,7 @@ import { text } from './text'
         <p v-else class="card error" role="alert">{{ text.account.failed }}</p>
         <button class="quiet" @click="signOut">{{ text.account.signOut }}</button>
       </template>
+      <ThemeButton v-if="account.status !== 'loading'" />
     </div>
   </main>
 

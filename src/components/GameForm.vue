@@ -215,22 +215,6 @@ form {
   max-width: 27rem;
 }
 
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-legend {
-  padding: 0;
-}
-
-legend,
-.complexity {
-  font-weight: 600;
-}
-
 .steppers {
   display: flex;
   flex-wrap: wrap;
@@ -242,6 +226,7 @@ legend,
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  font-weight: 600;
 }
 
 output {

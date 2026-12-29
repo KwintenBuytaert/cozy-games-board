@@ -110,6 +110,7 @@ nav {
   place-items: center;
   min-height: 3rem;
   padding: 0;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-s);
   background: transparent;
   color: var(--muted);
@@ -127,12 +128,6 @@ nav {
 
 .tab:hover {
   background: var(--soft);
-}
-
-.tab[aria-current] {
-  background: var(--soft);
-  color: var(--accent);
-  font-weight: 600;
 }
 
 @media (min-width: 60rem) {

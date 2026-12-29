@@ -33,7 +33,6 @@ import SessionLabel from './SessionLabel.vue'
             @click="chooseSession(session.id), close()"
           >
             <SessionLabel :session />
-            <span v-if="session.id === currentSession.id" class="check" aria-hidden="true">✓</span>
           </button>
         </li>
       </ul>
@@ -41,10 +40,3 @@ import SessionLabel from './SessionLabel.vue'
     </ChoiceDialog>
   </LiveContent>
 </template>
-
-<style scoped>
-.check {
-  color: var(--accent);
-  font-weight: 700;
-}
-</style>

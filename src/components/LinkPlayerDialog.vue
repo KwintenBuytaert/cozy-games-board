@@ -146,17 +146,13 @@ form {
 
 .modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto auto; /* leaves room for the check mark on a phone */
   gap: 0.5rem;
 }
 
 .modes button {
   padding-inline: 0.25rem;
   font-size: 0.875rem;
-}
-
-.modes [aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 /* A fixed height, so the dialog doesn't jump while searching. */

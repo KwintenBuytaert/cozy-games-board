@@ -1,16 +1,17 @@
 :root {
   color-scheme: light dark;
-  --accent: light-dark(#2f6b4f, #8fd0ae);
-  --on-accent: light-dark(#ffffff, #12201a);
-  --bg: light-dark(color-mix(in srgb, var(--accent) 4%, #ffffff), color-mix(in srgb, var(--accent) 5%, #121614));
-  --surface: light-dark(#ffffff, color-mix(in srgb, var(--accent) 8%, #1b201e));
-  --soft: light-dark(color-mix(in srgb, var(--accent) 10%, #ffffff), color-mix(in srgb, var(--accent) 18%, #1b201e));
-  --text: light-dark(#1d2b24, #e6eee8);
-  --muted: light-dark(#53655b, #a9b9b0);
-  --line: light-dark(#e3e9e4, #323b37);
-  --selected: light-dark(#2e8b57, #6fd39b); /* selected players; never follows the theme */
-  --error: light-dark(#a3301f, #ffab9c);
-  --backdrop: rgb(0 0 0 / 45%);
+
+  /* These never follow the theme. tests/unit/contrast.test.js reads all colors from this file. */
+  --bg: light-dark(#e9e9ed, #121015);
+  --surface: light-dark(#ffffff, #2d2935);
+  --soft: light-dark(#e0dfe6, #423d4d); /* under the pointer */
+  --line: light-dark(#d2d1d8, #4d4859); /* only separates; the border of buttons and fields is --edge */
+  --edge: light-dark(#7a7785, #9d98a9);
+  --text: light-dark(#1b1920, #f7f5fa);
+  --muted: light-dark(#524f5b, #cbc7d3);
+  --selected: light-dark(#22804a, #4fd388);
+  --error: light-dark(#b3261e, #ff9d8f);
+  --backdrop: rgb(0 0 0 / 55%);
 
   /* Players without a picture. Never change the order or the number: a player's color is an index
      into this list (src/meeple.ts), so everyone would get another color. */
@@ -28,7 +29,7 @@
   --radius-s: 0.75rem;
   --radius-m: 1.25rem;
   --radius-full: 999px;
-  --shadow: 0 1px 2px light-dark(rgb(20 40 30 / 5%), rgb(0 0 0 / 30%)), 0 6px 20px light-dark(rgb(20 40 30 / 6%), rgb(0 0 0 / 20%));
+  --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 30%)), 0 6px 20px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 25%));
   --font-title: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
 
   /* Space that the navigation takes at the bottom of the screen. */
@@ -40,6 +41,45 @@
   color: var(--text);
   accent-color: var(--accent);
   scroll-padding-bottom: calc(var(--bottom-bar) + 1rem);
+}
+
+/* Without a choice, the device decides. */
+[data-mode='light'] {
+  color-scheme: light;
+}
+
+[data-mode='dark'] {
+  color-scheme: dark;
+}
+
+/* The themes (src/theme.ts). One main color: --fill for the main button of a screen, and --accent for
+   text and outlines. --second only in small doses. The attribute also works on a part of the page. */
+:root,
+[data-color='purple-yellow'] {
+  --fill: light-dark(#6a2fd0, #8646ec);
+  --on-fill: light-dark(#ffffff, #ffffff);
+  --fill-edge: light-dark(#6a2fd0, #a578ff);
+  --accent: light-dark(#6a2fd0, #c8a4ff);
+  --second: light-dark(#ffc800, #ffcc00);
+  --on-second: light-dark(#1a1720, #1a1720);
+}
+
+[data-color='pink-blue'] {
+  --fill: light-dark(#d3166c, #ff4d9d);
+  --on-fill: light-dark(#ffffff, #1a1720);
+  --fill-edge: light-dark(#d3166c, #ff4d9d);
+  --accent: light-dark(#c01060, #ff8fc1);
+  --second: light-dark(#1560d4, #3f9bff);
+  --on-second: light-dark(#ffffff, #1a1720);
+}
+
+[data-color='red-green'] {
+  --fill: light-dark(#cf2318, #ff5a47);
+  --on-fill: light-dark(#ffffff, #1a1720);
+  --fill-edge: light-dark(#cf2318, #ff5a47);
+  --accent: light-dark(#bd1e14, #ff978a);
+  --second: light-dark(#0f7f38, #2fc45e);
+  --on-second: light-dark(#ffffff, #1a1720);
 }
 
 @media (min-width: 60rem) {
@@ -69,6 +109,16 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+h1::after {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 0.3125rem;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--second);
+}
+
 /* It gets the focus on a new page, but isn't something to press. */
 h1:focus {
   outline: none;
@@ -83,6 +133,7 @@ a {
   color: var(--accent);
 }
 
+/* Solid: only the one main action of a screen. Everything else is .quiet, an outline. */
 button,
 .button {
   display: inline-flex;
@@ -90,10 +141,10 @@ button,
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border: 0;
+  border: 1.5px solid var(--fill-edge);
   border-radius: var(--radius-s);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--fill);
+  color: var(--on-fill);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -102,8 +153,48 @@ button,
 
 button.quiet,
 .button.quiet {
-  background: var(--soft);
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--text);
+}
+
+/* The main action of a row, repeated in a list. */
+button.quiet.accent {
+  border-color: currentcolor;
   color: var(--accent);
+}
+
+button.quiet.error {
+  border-color: currentcolor;
+  color: var(--error);
+}
+
+@media (hover: hover) {
+  button.quiet:hover,
+  .button.quiet:hover {
+    background: var(--soft);
+  }
+}
+
+/* The current one: a pressed button, the current page, the column that is sorted. */
+button[aria-pressed='true']:not(.row),
+th[aria-sort] > button.quiet,
+nav .tab[aria-current] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* What is chosen also has a check mark, because red and green are a theme too. */
+button:is([aria-pressed='true'], [aria-current='true'])::after {
+  content: '✓';
+  content: '✓' / ''; /* not read aloud, in browsers that know this */
+  font-weight: 700;
+}
+
+button:not(.row)[aria-pressed='true']::after {
+  margin-left: 0.375rem;
 }
 
 /* Prefer aria-disabled while busy: disabling a button takes away the keyboard focus. */
@@ -119,7 +210,7 @@ textarea {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--edge);
   border-radius: var(--radius-s);
   background: var(--surface);
   color: var(--text);
@@ -129,6 +220,23 @@ textarea {
 input[type='search'] {
   padding-inline: 1.125rem;
   border-radius: var(--radius-full);
+}
+
+[type='radio'],
+[type='checkbox'] {
+  accent-color: var(--selected);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
 }
 
 ::placeholder {
@@ -149,7 +257,7 @@ dialog {
   border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
   overscroll-behavior: contain;
 }
 
@@ -202,6 +310,7 @@ dialog::backdrop {
   width: 100%;
   min-height: 3rem;
   padding: 0.375rem 0.5rem;
+  border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--text);
@@ -212,9 +321,19 @@ dialog::backdrop {
 
 a.row:hover,
 button.row:hover,
-label.row:hover,
-.row:has(:checked) {
+label.row:hover {
   background: var(--soft);
+}
+
+/* Chosen: a border inside the row, so nothing moves or grows. */
+.row:is([aria-pressed='true'], [aria-current='true'], :has(input:checked)) {
+  border-radius: var(--radius-s);
+  box-shadow: inset 0 0 0 2px var(--selected);
+}
+
+.row::after {
+  padding-right: 0.25rem;
+  color: var(--selected);
 }
 
 a.row:focus-visible,
@@ -239,8 +358,8 @@ button.row:focus-visible {
   min-width: 1.375rem;
   padding: 0 0.375rem;
   border-radius: var(--radius-full);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--second);
+  color: var(--on-second);
   font: 600 0.8125rem/1.375rem system-ui, sans-serif;
   text-align: center;
 }
@@ -280,6 +399,20 @@ button.row:focus-visible {
 
 .error {
   color: var(--error);
+}
+
+/* A message about an error has an icon, because its color can look like the theme. */
+p.error::before {
+  content: '!';
+  content: '!' / '';
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: 0.375rem;
+  border-radius: 50%;
+  background: var(--error);
+  color: var(--surface);
+  font: 700 0.875rem/1.25rem system-ui, sans-serif;
+  text-align: center;
 }
 
 @keyframes appear {

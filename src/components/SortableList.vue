@@ -142,7 +142,7 @@ function shift(index: number) {
         <span class="tools">
           <button
             type="button"
-            class="tool"
+            class="quiet tool"
             :aria-label="text.sortable.up(itemName(item))"
             :aria-disabled="index === 0"
             @click="step(index, -1, $event)"
@@ -151,7 +151,7 @@ function shift(index: number) {
           </button>
           <button
             type="button"
-            class="tool"
+            class="quiet tool"
             :aria-label="text.sortable.down(itemName(item))"
             :aria-disabled="index === items.length - 1"
             @click="step(index, 1, $event)"
@@ -180,6 +180,7 @@ function shift(index: number) {
 .tools {
   display: flex;
   flex: none;
+  gap: 0.25rem;
 }
 
 .tool {
@@ -188,8 +189,6 @@ function shift(index: number) {
   width: 2.5rem;
   min-height: 2.75rem;
   padding: 0;
-  background: transparent;
-  color: var(--accent);
 }
 
 svg {
@@ -226,7 +225,7 @@ svg {
   z-index: 1;
   border-radius: var(--radius-s);
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: var(--shadow);
 }
 
 .sorting .handle {
