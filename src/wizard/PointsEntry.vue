@@ -8,7 +8,7 @@ import { rankSides, type Scoring } from '../scoring'
 import { text } from '../text'
 import type { DraftSide } from './steps'
 
-// One score per side. Storing one sorts the list and moves on to the next side without a score. The
+// One score per side. Storing one shows its place and moves on to the next side without a score. The
 // parent has to change `sides` right away on `score`.
 const props = defineProps<{ sides: DraftSide[]; scoring: Scoring }>()
 const emit = defineEmits<{
@@ -17,18 +17,13 @@ const emit = defineEmits<{
 }>()
 
 const ranked = computed(() => rankSides(props.sides, props.scoring))
-const missing = computed(() =>
-  ranked.value.filter(({ score }) => score === null).map(({ key }) => key),
-)
 
-// The rows stay where they are in the page and only look sorted (CSS `order`). Moving the row that is
-// being filled in would take away its focus, and close the keyboard of a phone.
+// Sorted once, when this opens. After that the rows stay where they are, so nothing jumps under
+// someone's finger. The check, which comes next, shows them in the order of the result.
 const keys = ranked.value.map(({ key }) => key)
-const rows = computed(() =>
-  keys.map((key) => {
-    const index = ranked.value.findIndex((side) => side.key === key)
-    return { ...ranked.value[index], index }
-  }),
+const rows = computed(() => keys.map((key) => ranked.value.find((side) => side.key === key)!))
+const missing = computed(() =>
+  rows.value.filter(({ score }) => score === null).map(({ key }) => key),
 )
 
 const typed = reactive<Record<string, string>>({})
@@ -47,17 +42,17 @@ function store(key: string) {
   return !invalid[key]
 }
 
-/** The next side to fill in. After one that was left empty, the one below it. */
+/** The next side to fill in: the first one below this side, and otherwise from the top. */
 function nextMissing(key?: string) {
-  const skipped = key ? missing.value.indexOf(key) : -1
-  return missing.value[(skipped + 1) % missing.value.length]
+  const below = key ? keys.slice(keys.indexOf(key) + 1) : []
+  return below.find((other) => missing.value.includes(other)) ?? missing.value[0]
 }
 
 // Right away and not after a delay: iPhones only keep the keyboard open during the tap or key itself.
 function focus(key: string) {
   const input = inputs.get(key)!
   input.focus({ preventScroll: true })
-  void nextTick(() => input.scrollIntoView({ block: 'nearest' })) // once the list is sorted
+  input.scrollIntoView({ block: 'nearest' }) // only if it isn't in view yet
 }
 
 /** Stores what is being filled in. Returns true if nothing is left, and otherwise moves on. */
@@ -99,7 +94,7 @@ onBeforeUnmount(() => {
 
 <template>
   <ul class="list">
-    <li v-for="{ key, playerIds, position, score, index } in rows" :key :style="{ order: index }">
+    <li v-for="{ key, playerIds, position, score } in rows" :key>
       <div class="row">
         <PlaceLabel :place="score === null ? undefined : position" />
         <SideLabel :player-ids="playerIds" />
@@ -135,11 +130,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.list {
-  display: flex;
-  flex-direction: column;
-}
-
 .row {
   gap: 0.5rem;
 }
