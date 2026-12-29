@@ -190,11 +190,4 @@ h2 {
   padding: 0 0.5rem;
   overflow-y: auto;
 }
-
-[type='radio'] {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-}
 </style>

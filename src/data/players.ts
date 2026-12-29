@@ -1,9 +1,10 @@
-import { collection, doc, serverTimestamp, type Transaction } from 'firebase/firestore'
+import { collection, doc, type Transaction } from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
 import { compareNames } from '../format'
 import type { Picture } from '../picture'
 import { liveList } from './live'
+import { addWithPicture, updateWithPicture } from './pictures'
 import { save } from './save'
 import type { Player } from './types'
 
@@ -41,32 +42,12 @@ export async function createPlayer(input: PlayerInput, id = newPlayerId()) {
 }
 
 /** Reads before it writes, so call it before any other write in the transaction. */
-export async function addPlayer(transaction: Transaction, id: string, { name, picture }: PlayerInput) {
-  const player = doc(db, 'players', id)
-  // An earlier attempt arrived, but its answer got lost.
-  if ((await transaction.get(player)).exists()) return
-  transaction.set(player, {
-    name,
-    thumbnail: picture?.thumbnail ?? '',
-    createdBy: account.uid,
-    createdAt: serverTimestamp(),
-  })
-  if (picture) transaction.set(fullPicture(id), { dataUrl: picture.full })
+export function addPlayer(transaction: Transaction, id: string, { name, picture }: PlayerInput) {
+  return addWithPicture(transaction, 'players', id, { name }, picture)
 }
 
 export function updatePlayer(id: string, { name, picture }: PlayerInput) {
-  return save(async (transaction) => {
-    const player = doc(db, 'players', id)
-    if (picture === undefined) {
-      transaction.update(player, { name })
-      return
-    }
-    transaction.update(player, { name, thumbnail: picture?.thumbnail ?? '' })
-    if (picture) transaction.set(fullPicture(id), { dataUrl: picture.full })
-    else transaction.delete(fullPicture(id)) // also fine if there is none
-  })
-}
-
-function fullPicture(id: string) {
-  return doc(db, 'players', id, 'picture', 'full')
+  return save(async (transaction) =>
+    updateWithPicture(transaction, 'players', id, { name }, picture),
+  )
 }

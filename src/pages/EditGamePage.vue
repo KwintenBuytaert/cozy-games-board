@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import { computed, useTemplateRef } from 'vue'
+import GameForm from '../components/GameForm.vue'
+import LiveContent from '../components/LiveContent.vue'
+import PageHeader from '../components/PageHeader.vue'
+import { gameById, games } from '../data/games'
+import { beforeLeave, go, route } from '../router'
+import { text } from '../text'
+import { showToast } from '../toast'
+
+const { id } = route.params
+const detail = `/spellen/${id}`
+const game = computed(() => gameById(id))
+
+const form = useTemplateRef('form')
+beforeLeave(() => !!form.value?.dirty)
+
+function done() {
+  showToast(text.games.saved)
+  go(detail, { replace: true })
+}
+</script>
+
+<template>
+  <PageHeader :title="text.games.editTitle" :back="detail" />
+  <LiveContent :list="games">
+    <GameForm v-if="game" ref="form" :game @saved="done">
+      <template #actions>
+        <a class="button quiet" :href="`#${detail}`">{{ text.common.cancel }}</a>
+      </template>
+    </GameForm>
+    <p v-else>{{ text.games.notFound }}</p>
+  </LiveContent>
+</template>
