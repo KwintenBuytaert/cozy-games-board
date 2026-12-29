@@ -4,6 +4,7 @@ import type { Game, Play } from '../data/types.ts'
 import type { PlayContent } from '../plays.ts'
 import {
   checkSides,
+  MODES,
   rankSides,
   type Mode,
   type Scoring,
@@ -14,8 +15,6 @@ import {
 /** In order. The names are also the addresses: '/nieuw/spelers'. */
 export const STEPS = ['spel', 'spelers', 'speelwijze', 'resultaat', 'controle'] as const
 export type Step = (typeof STEPS)[number]
-
-const MODES: Mode[] = ['solo', 'teams', 'coop']
 
 /** What still has to happen in a step. */
 export type Problem =
@@ -102,14 +101,17 @@ export function draftFromPlay(play: Play, sessionId: string, gameModes: Mode[]):
 
 // Changing something keeps what still fits
 
-/** Choosing the same game again changes nothing, so an older play keeps its scoring. */
+/**
+ * Starts with the default mode of the game, which is its first one. A mode that someone chose stays, if
+ * this game has it too. Choosing the same game again changes nothing, so an older play keeps its scoring.
+ */
 export function chooseGame(draft: Draft, game: Pick<Game, 'id' | 'scoring' | 'modes'>) {
   if (game.id === draft.gameId) return
+  const chosen = draft.reviewed || draft.mode !== draft.gameModes[0] ? draft.mode : null
   draft.gameId = game.id
   draft.gameModes = [...game.modes]
   draft.scoring = game.scoring
-  if (draft.mode && !offeredModes(draft).includes(draft.mode)) draft.mode = null
-  if (game.modes.length === 1) draft.mode ??= game.modes[0]
+  draft.mode = offeredModes(draft).find((mode) => mode === chosen) ?? game.modes[0]
 }
 
 export function choosePlayers(draft: Draft, playerIds: string[]) {

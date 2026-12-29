@@ -116,6 +116,7 @@ export const text = {
     modeNames: { solo: 'Ieder voor zich', teams: 'Teams', coop: 'Coöperatief' },
     modesHint: 'Bij elk spelletje kies je er één. Teams kan altijd.',
     modeMissing: 'Kies minstens één speelwijze.',
+    defaultMode: 'Standaard',
   },
   sessions: {
     title: 'Sessies',
@@ -155,7 +156,7 @@ export const text = {
     emptyGame: 'Nog niet gespeeld in deze sessie.',
     allGames: 'Alle spellen',
     chooseGame: 'Spel kiezen',
-    onlyGame: (name: string) => `Alleen de spelletjes ${name} tellen mee.`,
+    onlyGame: (name: string) => `Alleen ${name} telt mee.`,
     metric: 'Sorteren op',
     // A narrow column may break the words at \u00ad, with a hyphen, and at \u200b, without one.
     metrics: {

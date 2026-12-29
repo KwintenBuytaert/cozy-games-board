@@ -12,6 +12,7 @@ import {
 import { errorMessage } from '../data/save'
 import type { Game, Mode, Scoring } from '../data/types'
 import type { Picture } from '../picture'
+import { MODES } from '../scoring'
 import { text } from '../text'
 import NameField from './NameField.vue'
 import NumberStepper from './NumberStepper.vue'
@@ -25,7 +26,6 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: [id: string, name: string, fields: GameFields] }>()
 
 const SCORINGS: Scoring[] = ['order', 'highest', 'lowest']
-const MODES: Mode[] = ['solo', 'teams', 'coop']
 
 const id = props.game?.id ?? newGameId()
 const first = fieldsOf(
@@ -50,6 +50,13 @@ const nameField = useTemplateRef('nameField')
 const form = useTemplateRef('form')
 const fieldId = useId()
 
+// The first mode is the default. Checking another one adds it at the end.
+const chosenModes = computed(() => MODES.filter((mode) => fields.modes.includes(mode)))
+const defaultMode = computed({
+  get: () => fields.modes[0],
+  set: (first: Mode) => (fields.modes = [first, ...fields.modes.filter((mode) => mode !== first)]),
+})
+
 const complexityName = computed(() => text.games.complexities[fields.complexity - 1])
 const dirty = computed(
   () =>
@@ -61,16 +68,17 @@ const dirty = computed(
 
 defineExpose({ dirty })
 
-// Only what the form changes, with the modes always in the same order.
+// Only what the form changes, with the modes after the default always in the same order.
 function fieldsOf(game: GameFields): GameFields {
   const { name, minPlayers, maxPlayers, complexity, scoring, modes } = game
+  const [first, ...others] = modes
   return {
     name,
     minPlayers,
     maxPlayers,
     complexity,
     scoring,
-    modes: MODES.filter((mode) => modes.includes(mode)),
+    modes: first ? [first, ...MODES.filter((mode) => others.includes(mode))] : [],
   }
 }
 
@@ -196,6 +204,14 @@ async function submitForm() {
         </li>
       </ul>
       <p v-if="modeMissing" class="error" role="alert">{{ text.games.modeMissing }}</p>
+      <label v-if="chosenModes.length > 1" class="default">
+        {{ text.games.defaultMode }}
+        <select v-model="defaultMode">
+          <option v-for="mode in chosenModes" :key="mode" :value="mode">
+            {{ text.games.modeNames[mode] }}
+          </option>
+        </select>
+      </label>
     </fieldset>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -231,6 +247,17 @@ form {
 
 output {
   font-weight: 400;
+}
+
+.default {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.default select {
+  flex: 1;
 }
 
 [type='range'] {

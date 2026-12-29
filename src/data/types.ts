@@ -32,7 +32,7 @@ export interface Game {
   maxPlayers: number
   complexity: number // 1 to 5
   scoring: Scoring
-  modes: Mode[]
+  modes: Mode[] // the first one is chosen in advance when logging a play
   thumbnail: string
   createdBy: string
   createdAt: Timestamp
