@@ -417,6 +417,11 @@ export const text = {
   },
   picture: {
     take: 'Foto maken',
+    shoot: 'Neem foto',
+    turn: 'Andere camera',
+    cameraBlocked:
+      'De app mag je camera niet gebruiken. Geef Chrome of de app toegang tot de camera in de instellingen van je toestel, of kies een bestaande foto.',
+    cameraFailed: 'De camera werkt nu niet. Sluit dit venster en probeer het opnieuw, of kies een bestaande foto.',
     choose: 'Foto kiezen',
     change: 'Andere foto kiezen',
     remove: 'Foto verwijderen',
