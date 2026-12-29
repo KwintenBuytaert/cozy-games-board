@@ -7,6 +7,7 @@ import EditPlayerPage from './pages/EditPlayerPage.vue'
 import EditSessionPage from './pages/EditSessionPage.vue'
 import GamePage from './pages/GamePage.vue'
 import GamesPage from './pages/GamesPage.vue'
+import LeaderboardPage from './pages/LeaderboardPage.vue'
 import NewGamePage from './pages/NewGamePage.vue'
 import NewPlayerPage from './pages/NewPlayerPage.vue'
 import NewSessionPage from './pages/NewSessionPage.vue'
@@ -27,6 +28,7 @@ export interface PageRoute {
 // The first match wins: put '/spelers/nieuw' before '/spelers/:id'. Never use import() here.
 export const routes: PageRoute[] = [
   { name: 'start', path: '/', component: StartPage },
+  { name: 'leaderboard', path: '/klassement', component: LeaderboardPage },
   { name: 'players', path: '/spelers', component: PlayersPage },
   { name: 'new-player', path: '/spelers/nieuw', component: NewPlayerPage },
   { name: 'player', path: '/spelers/:id', component: PlayerPage },
