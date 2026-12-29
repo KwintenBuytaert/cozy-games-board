@@ -52,6 +52,11 @@ export function formatList(items: string[]) {
   return list.format(items)
 }
 
+/** The same in parts: each item is an 'element', and what comes between them a 'literal'. */
+export function listParts(items: string[]) {
+  return list.formatToParts(items)
+}
+
 /** Always shows the given number of decimals. */
 export function formatNumber(value: number, decimals = 0) {
   return value.toLocaleString(LANGUAGE, {

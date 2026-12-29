@@ -18,7 +18,7 @@ import {
   sessionById,
 } from '../data/sessions'
 import { formatDateTime } from '../format'
-import { goBack, route } from '../router'
+import { goBack, restoreScroll, route } from '../router'
 import { text } from '../text'
 import { showToast } from '../toast'
 import { openWizard } from '../wizard/draft'
@@ -45,6 +45,9 @@ watch(
   },
   { immediate: true },
 )
+
+// After going back, for example from a player. The page is empty until everything is there.
+watch(() => found.loading || games.loading || players.loading, restoreScroll, { flush: 'post' })
 
 const gameName = computed(() => {
   if (!play.value || games.loading) return ''
@@ -126,9 +129,9 @@ async function remove() {
             <strong>
               {{ play.sides[0].position === 1 ? text.history.wonTogether : text.history.lostTogether }}
             </strong>
-            <SideLabel :player-ids="play.playerIds" />
+            <SideLabel :player-ids="play.playerIds" linked />
           </div>
-          <ResultList v-else :sides="play.sides" />
+          <ResultList v-else :sides="play.sides" linked />
         </section>
         <DetailList :details />
         <button type="button" class="quiet error delete" :aria-disabled="deleting" @click="remove">
