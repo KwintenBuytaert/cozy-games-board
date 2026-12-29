@@ -72,12 +72,12 @@ export const text = {
     revokeText: 'Deze persoon ziet dan niets meer van de app. De speler en alle gespeelde spellen blijven bestaan.',
     revoked: (name: string) => `${name} heeft geen toegang meer.`,
     who: 'Wie is dit?',
-    existing: 'Bestaande speler',
     noFreePlayers: 'Alle spelers hebben al een account. Maak een nieuwe speler.',
   },
   players: {
     title: 'Spelers',
     new: 'Nieuwe speler',
+    existing: 'Bestaande speler',
     search: 'Zoek een speler',
     you: 'jij',
     empty: 'Nog geen spelers',
@@ -181,6 +181,8 @@ export const text = {
   playerChoice: {
     chosen: (count: number) => `${count} gekozen`,
     empty: 'Geen spelers om te kiezen.',
+    add: 'Toevoegen',
+    addTo: (session: string) => `Toevoegen aan ${session}`,
   },
   sortable: {
     up: (name: string) => `${name} omhoog`,
@@ -210,7 +212,6 @@ export const text = {
       `Kies minstens ${count} ${count === 1 ? 'speler' : 'spelers'}.`,
     playerCountWarning: (range: string, count: number) =>
       `Dit spel is voor ${range}. Je koos er ${count}.`,
-    showEveryone: 'Iemand van buiten deze sessie',
     outsidersHint: 'Wie nog niet in deze sessie zit, wordt toegevoegd.',
     chooseMode: 'Kies hoe jullie speelden.',
     needsTwo: 'Hiervoor heb je minstens twee spelers nodig.',

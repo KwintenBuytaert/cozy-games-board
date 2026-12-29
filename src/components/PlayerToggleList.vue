@@ -3,9 +3,8 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { Player } from '../data/types'
 import { matchesSearch } from '../search'
 import { text } from '../text'
+import AddPlayerDialog from './AddPlayerDialog.vue'
 import Avatar from './Avatar.vue'
-import ModalDialog from './ModalDialog.vue'
-import PlayerForm from './PlayerForm.vue'
 
 // Choose players by tapping them. The model holds their IDs, in the order in which they were chosen.
 // It can hold a new player that isn't in `players` yet. For unsaved changes, read `dirty` through a
@@ -13,6 +12,8 @@ import PlayerForm from './PlayerForm.vue'
 const props = defineProps<{
   players: Player[] // who can be chosen, in the order to show them
   empty?: string // what to say if there is nobody to choose
+  others?: Player[] // who can be added to the list, next to someone new
+  addTitle?: string // of the dialog to add one of them
 }>()
 const selected = defineModel<string[]>({ required: true })
 
@@ -34,26 +35,12 @@ async function toggle(id: string, event: MouseEvent) {
   row.focus({ preventScroll: !withKeyboard })
 }
 
-// "Nieuwe speler"
 const dialog = useTemplateRef('dialog')
-const form = useTemplateRef('form')
-const formOpen = ref(false)
-const formNumber = ref(0) // each time an empty form
-
-const dirty = computed(() => formOpen.value && !!form.value?.dirty)
-defineExpose({ dirty })
-
-async function openForm() {
-  formNumber.value++
-  formOpen.value = true
-  await nextTick()
-  dialog.value!.open()
-}
+defineExpose({ dirty: computed(() => !!dialog.value?.dirty) })
 
 function added(id: string) {
   query.value = ''
   selected.value = [...selected.value, id]
-  dialog.value!.close()
 }
 </script>
 
@@ -66,8 +53,8 @@ function added(id: string) {
         :placeholder="text.players.search"
         :aria-label="text.players.search"
       />
-      <button type="button" class="quiet" aria-haspopup="dialog" @click="openForm">
-        {{ text.players.new }}
+      <button type="button" class="quiet" aria-haspopup="dialog" @click="dialog?.open()">
+        {{ others?.length ? text.playerChoice.add : text.players.new }}
       </button>
     </div>
     <p class="small" role="status">{{ text.playerChoice.chosen(selected.length) }}</p>
@@ -88,16 +75,12 @@ function added(id: string) {
       {{ players.length ? text.common.noResults(query) : (empty ?? text.playerChoice.empty) }}
     </p>
 
-    <ModalDialog
+    <AddPlayerDialog
       ref="dialog"
-      :title="text.players.new"
-      :close-text="text.common.cancel"
-      keep-open
-      @close="formOpen = false"
-    >
-      <!-- Stays after closing, so a player that was still being saved gets selected too. -->
-      <PlayerForm v-if="formNumber" ref="form" :key="formNumber" @saved="added" />
-    </ModalDialog>
+      :title="(others?.length && addTitle) || text.players.new"
+      :others
+      @added="added"
+    />
   </div>
 </template>
 

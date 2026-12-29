@@ -4,19 +4,20 @@ import { isTaken, linkPlayer } from '../data/members'
 import { playerById, players, type PlayerInput } from '../data/players'
 import { errorMessage } from '../data/save'
 import type { Member, Player } from '../data/types'
-import { matchesSearch, similarity } from '../search'
+import { similarity } from '../search'
 import { text } from '../text'
 import { showToast } from '../toast'
 import Avatar from './Avatar.vue'
 import LiveContent from './LiveContent.vue'
 import ModalDialog from './ModalDialog.vue'
 import PlayerForm from './PlayerForm.vue'
+import PlayerSearch from './PlayerSearch.vue'
+import PlayerSourceChoice from './PlayerSourceChoice.vue'
 
 // "Wie is dit?": the admin links an account to a player. Someone who waits also gets access.
 const dialog = useTemplateRef('dialog')
 const member = ref<Member>()
-const mode = ref<'existing' | 'new'>('existing')
-const query = ref('')
+const source = ref<'existing' | 'new'>('existing')
 const chosenId = ref('')
 const saving = ref(false)
 const error = ref('')
@@ -31,19 +32,18 @@ const free = computed(() => {
   const rank = (player: Player) => (player.id === playerId ? Infinity : similarity(player.name, name))
   return players.items.filter((player) => !isTaken(player.id, id)).sort((a, b) => rank(b) - rank(a))
 })
-const found = computed(() => free.value.filter(({ name }) => matchesSearch(name, query.value)))
 
 const waiting = computed(() => member.value?.role === 'pending')
 const submitText = computed(() => {
-  const player = mode.value === 'existing' ? chosen.value?.name : undefined
+  const player = source.value === 'existing' ? chosen.value?.name : undefined
   if (waiting.value) return player ? text.admin.approveAs(player) : text.admin.approve
   return player ? text.admin.linkTo(player) : text.admin.link
 })
 
 async function open(who: Member) {
   member.value = who
-  mode.value = 'existing'
-  query.value = error.value = ''
+  source.value = 'existing'
+  error.value = ''
   chosenId.value = who.playerId && !isTaken(who.playerId, who.id) ? who.playerId : ''
   await nextTick()
   dialog.value!.open()
@@ -89,37 +89,18 @@ defineExpose({ open })
         <span v-if="member.name" class="small">{{ member.email }}</span>
       </p>
 
-      <div class="modes">
-        <button class="quiet" :aria-pressed="mode === 'existing'" @click="mode = 'existing'">
-          {{ text.admin.existing }}
-        </button>
-        <button class="quiet" :aria-pressed="mode === 'new'" @click="mode = 'new'">
-          {{ text.players.new }}
-        </button>
-      </div>
+      <PlayerSourceChoice v-model="source" />
 
-      <LiveContent v-if="mode === 'existing'" :list="players">
+      <LiveContent v-if="source === 'existing'" :list="players">
         <p v-if="!free.length" class="muted">{{ text.admin.noFreePlayers }}</p>
         <form v-else @submit.prevent="linkChosen">
-          <input
-            v-model="query"
-            type="search"
-            :placeholder="text.players.search"
-            :aria-label="text.players.search"
-            @keydown.enter.prevent
-          />
-          <div class="scroll">
-            <ul v-if="found.length" class="list">
-              <li v-for="player in found" :key="player.id">
-                <label class="row">
-                  <Avatar kind="player" :id="player.id" :name="player.name" :thumbnail="player.thumbnail" size="s" />
-                  <span class="grow">{{ player.name }}</span>
-                  <input v-model="chosenId" type="radio" name="player" :value="player.id" />
-                </label>
-              </li>
-            </ul>
-            <p v-else class="muted" role="status">{{ text.common.noResults(query) }}</p>
-          </div>
+          <PlayerSearch v-slot="{ player }" :players="free">
+            <label class="row">
+              <Avatar kind="player" :id="player.id" :name="player.name" :thumbnail="player.thumbnail" size="s" />
+              <span class="grow">{{ player.name }}</span>
+              <input v-model="chosenId" type="radio" name="player" :value="player.id" />
+            </label>
+          </PlayerSearch>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
           <button :aria-disabled="saving || !chosen">{{ submitText }}</button>
         </form>
@@ -143,23 +124,5 @@ form {
 
 .who .small {
   display: block;
-}
-
-.modes {
-  display: grid;
-  grid-template-columns: auto auto; /* leaves room for the check mark on a phone */
-  gap: 0.5rem;
-}
-
-.modes button {
-  padding-inline: 0.25rem;
-  font-size: 0.875rem;
-}
-
-/* A fixed height, so the dialog doesn't jump while searching. */
-.scroll {
-  height: clamp(9rem, 100dvh - 25rem, 20rem);
-  padding: 0 0.5rem;
-  overflow-y: auto;
 }
 </style>

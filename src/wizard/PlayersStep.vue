@@ -5,7 +5,7 @@ import PlayerToggleList from '../components/PlayerToggleList.vue'
 import { gameById } from '../data/games'
 import { players } from '../data/players'
 import { errorMessage } from '../data/save'
-import { addParticipants, followParticipants } from '../data/sessions'
+import { addParticipants, followParticipants, sessionById } from '../data/sessions'
 import { text } from '../text'
 import StepFooter from './StepFooter.vue'
 import { choosePlayers, minimumPlayers, problemOf, type Draft } from './steps'
@@ -23,15 +23,15 @@ const chosen = computed({
 
 // Someone who isn't in the session yet can be chosen too. They are added when the step continues, so
 // a tap by mistake adds nobody.
-const everyone = ref(false)
 const seen = ref<string[]>([]) // stays in the list when someone changes their mind
-const candidates = computed(() => {
-  const inSession = players.items.filter(({ id }) => present.value.has(id))
-  const others = players.items.filter(
-    ({ id }) => !present.value.has(id) && (everyone.value || seen.value.includes(id)),
-  )
-  return [...inSession, ...others]
-})
+const candidates = computed(() => [
+  ...players.items.filter(({ id }) => present.value.has(id)),
+  ...players.items.filter(({ id }) => !present.value.has(id) && seen.value.includes(id)),
+])
+const others = computed(() =>
+  players.items.filter(({ id }) => !present.value.has(id) && !seen.value.includes(id)),
+)
+const sessionName = computed(() => sessionById(props.draft.sessionId)?.name ?? '')
 
 watch(
   () => (participants.loading ? [] : chosen.value.filter((id) => !present.value.has(id))),
@@ -89,10 +89,9 @@ async function next() {
         v-model="chosen"
         :players="candidates"
         :empty="text.sessions.noPlayers"
+        :others
+        :add-title="text.playerChoice.addTo(sessionName)"
       />
-      <button v-if="!everyone" type="button" class="quiet" @click="everyone = true">
-        {{ text.wizard.showEveryone }}
-      </button>
       <StepFooter
         :hint
         :error
@@ -103,9 +102,3 @@ async function next() {
     </LiveContent>
   </LiveContent>
 </template>
-
-<style scoped>
-.quiet {
-  align-self: start;
-}
-</style>
