@@ -27,21 +27,21 @@ const shown = computed(() => {
 async function toggle(id: string, event: MouseEvent) {
   const row = event.currentTarget as HTMLElement
   const withKeyboard = event.detail === 0
-  selected.value = selected.value.includes(id)
-    ? selected.value.filter((other) => other !== id)
-    : [...selected.value, id]
+  if (selected.value.includes(id)) selected.value = selected.value.filter((other) => other !== id)
+  else add(id)
   await nextTick()
   // Moving a row takes away its focus. After a tap, stay where the next name is.
   row.focus({ preventScroll: !withKeyboard })
 }
 
-const dialog = useTemplateRef('dialog')
-defineExpose({ dirty: computed(() => !!dialog.value?.dirty) })
-
-function added(id: string) {
+/** Also clears the search, ready for the next name. */
+function add(id: string) {
   query.value = ''
   selected.value = [...selected.value, id]
 }
+
+const dialog = useTemplateRef('dialog')
+defineExpose({ dirty: computed(() => !!dialog.value?.dirty) })
 </script>
 
 <template>
@@ -79,7 +79,7 @@ function added(id: string) {
       ref="dialog"
       :title="(others?.length && addTitle) || text.players.new"
       :others
-      @added="added"
+      @added="add"
     />
   </div>
 </template>

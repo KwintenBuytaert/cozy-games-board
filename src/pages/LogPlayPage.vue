@@ -6,6 +6,7 @@ import { followKeyboard } from '../keyboard'
 import { beforeLeave, go, route } from '../router'
 import { text } from '../text'
 import CheckStep from '../wizard/CheckStep.vue'
+import ChosenGame from '../wizard/ChosenGame.vue'
 import {
   draft as currentDraft,
   finishWizard,
@@ -95,6 +96,8 @@ function back() {
           </span>
         </template>
       </PageHeader>
+      <!-- The first step chooses it, and the check lists it. -->
+      <ChosenGame v-if="step !== 'spel' && step !== 'controle'" :game-id="draft!.gameId" />
       <div class="step">
         <component :is="SCREENS[name]" ref="screen" :draft @next="next" />
       </div>

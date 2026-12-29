@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 import { account } from '../account'
-import Avatar from '../components/Avatar.vue'
 import ResultList from '../components/ResultList.vue'
-import { gameById } from '../data/games'
 import { namesOf } from '../data/players'
 import { savePlay } from '../data/plays'
 import { errorMessage } from '../data/save'
@@ -12,6 +10,7 @@ import type { Play } from '../data/types'
 import { parseDateTime, playPath, toDateTimeText } from '../plays'
 import { text } from '../text'
 import CheckRow from './CheckRow.vue'
+import ChosenGame from './ChosenGame.vue'
 import { leaveWizard } from './draft'
 import StepFooter from './StepFooter.vue'
 import { contentOfDraft, problemOf, type Draft } from './steps'
@@ -20,7 +19,6 @@ const props = defineProps<{ draft: Draft }>()
 const emit = defineEmits<{ next: [] }>() // only once the play is saved
 
 const timeId = useId()
-const game = computed(() => gameById(props.draft.gameId))
 const problem = computed(() => problemOf(props.draft, 'controle'))
 // The same as what is saved, so nothing can differ.
 const { mode, sides } = contentOfDraft(props.draft)
@@ -81,10 +79,7 @@ function explainStored(stored: Play) {
 <template>
   <ul class="list">
     <CheckRow :label="text.wizard.titles.spel" step="spel">
-      <span v-if="game" class="chosen">
-        <Avatar kind="game" :id="game.id" :name="game.name" :thumbnail="game.thumbnail" size="s" />
-        {{ game.name }}
-      </span>
+      <ChosenGame :game-id="draft.gameId" />
     </CheckRow>
     <CheckRow :label="text.wizard.titles.spelers" step="spelers">
       {{ namesOf(draft.playerIds) }}
@@ -129,12 +124,6 @@ function explainStored(stored: Play) {
 </template>
 
 <style scoped>
-.chosen {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
 /* Without this, iPhones make it wider than the screen. */
 input {
   min-width: 0;
