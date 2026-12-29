@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { text } from '../text'
+import Crown from './Crown.vue'
 
 // The place of someone in a result: "1e" with a crown, "2e", … Without a place it keeps the width.
 defineProps<{ place?: number }>()
@@ -7,9 +8,7 @@ defineProps<{ place?: number }>()
 
 <template>
   <span :class="['place', { first: place === 1 }]">
-    <svg v-if="place === 1" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 18h16l1.5-10-5.5 4-4-7-4 7-5.5-4z" />
-    </svg>
+    <Crown v-if="place === 1" />
     {{ place ? text.plays.place(place) : '' }}
   </span>
 </template>
@@ -29,14 +28,5 @@ defineProps<{ place?: number }>()
 .first {
   color: var(--accent);
   font-weight: 700;
-}
-
-svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-linejoin: round;
-  stroke-width: 2;
 }
 </style>

@@ -13,6 +13,11 @@ export function contentOf({ gameId, mode, scoring, playedAt, sides }: Play): Pla
   return { gameId, mode, scoring, playedAt: playedAt.toDate(), sides }
 }
 
+/** The page of a play. It names the session, so the link also works from another one. */
+export function playPath(sessionId: string, playId: string) {
+  return `/partij/${playId}?sessie=${sessionId}`
+}
+
 /** Whether saving one over the other changes nothing. The order inside a shared place is no change. */
 export function sameContent(a: PlayContent, b: PlayContent) {
   return comparable(a) === comparable(b)

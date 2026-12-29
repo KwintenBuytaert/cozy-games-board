@@ -25,6 +25,7 @@ let entry = 0
 let shownHash = ''
 let scrolls: Record<number, number> = {}
 let savedScroll: number | undefined
+const kept: Record<number, Record<string, unknown>> = {}
 
 let leaveCheck: LeaveCheck | undefined
 let askToLeave: () => Promise<boolean> = async () => true
@@ -62,7 +63,7 @@ export function go(path: string, { replace = false } = {}) {
 
   const open = () => {
     scrolls[entry] = scrollY
-    if (!replace) entry++
+    if (!replace) delete kept[++entry]
     history[replace ? 'replaceState' : 'pushState']({ entry }, '', hash)
     show(resolve(hash))
   }
@@ -99,6 +100,24 @@ export function goFrom(earlier: number, path: string) {
   if (earlier >= entry) return go(path, { replace: true })
   landing = `#${path}`
   history.go(earlier - entry)
+}
+
+/** Back to the previous page, or to `fallback` when the app was opened on this one. */
+export function goBack(fallback: string) {
+  if (entry) history.back()
+  else go(fallback, { replace: true })
+}
+
+/**
+ * Remembers something with this history entry, such as a loaded list, so that a page finds it again
+ * with recall() after back or forward. Not after a reload.
+ */
+export function keep(name: string, value: unknown) {
+  ;(kept[entry] ??= {})[name] = value
+}
+
+export function recall<T>(name: string) {
+  return kept[entry]?.[name] as T | undefined
 }
 
 /**
@@ -153,7 +172,10 @@ function onPopState() {
   if (typeof history.state?.entry !== 'number') {
     // Typed by hand: a new entry, unless it is the address that was already there.
     const next = location.hash === shownHash ? entry : entry + 1
-    if (next !== entry) delete scrolls[next]
+    if (next !== entry) {
+      delete scrolls[next]
+      delete kept[next]
+    }
     history.replaceState({ entry: next }, '')
   }
   const steps = history.state.entry - entry
