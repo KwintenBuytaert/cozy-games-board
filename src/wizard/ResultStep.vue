@@ -31,7 +31,8 @@ const hint = computed(() => {
     case 'order':
       return text.wizard.orderHint
     case 'points':
-      return scoresLeft.value ? text.wizard.scoresLeft(scoresLeft.value) : ''
+      // Never empty: the button would move just when someone wants to press it.
+      return scoresLeft.value ? text.wizard.scoresLeft(scoresLeft.value) : text.wizard.scoresDone
   }
 })
 

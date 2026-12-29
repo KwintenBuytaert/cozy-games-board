@@ -391,6 +391,7 @@ export const text = {
     changeSign: (names: string) => `Punten van ${names} positief of negatief maken`,
     scoresLeft: (count: number) =>
       `Nog ${count} ${count === 1 ? 'score' : 'scores'} in te vullen.`,
+    scoresDone: 'Alle scores zijn ingevuld.',
     scoreInvalid: 'Vul een getal in, met hoogstens drie cijfers na de komma.',
     chooseOutcome: 'Hoe liep het af?',
     session: 'Sessie',
