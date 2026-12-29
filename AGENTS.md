@@ -16,7 +16,8 @@ A place to collect simple, formatted rules for board games, and to track plays d
 
 An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
 navigation bar and a menu. The landing page is a temporary start page. Players, games, plays,
-sessions and pictures don't exist yet.
+sessions and pictures don't exist yet. `src/scoring.ts` calculates places and metrics, but no page
+uses it yet.
 
 ## Access
 
