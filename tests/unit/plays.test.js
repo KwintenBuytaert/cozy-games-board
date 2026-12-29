@@ -90,6 +90,23 @@ test('another choice of players or game keeps what still fits', () => {
   assert.equal(draft.mode, 'coop')
 })
 
+test('a game starts with its default mode, unless someone chose another', () => {
+  const hanabi = { id: 'hanabi', scoring: 'highest', modes: ['coop', 'solo'] }
+  const draft = filledDraft(azul)
+  assert.equal(draft.mode, 'solo')
+  chooseGame(draft, hanabi)
+  assert.equal(draft.mode, 'coop')
+
+  draft.mode = 'teams' // by hand; every game offers it
+  chooseGame(draft, azul)
+  assert.equal(draft.mode, 'teams')
+
+  draft.mode = 'solo' // the default, but the play is already complete
+  draft.reviewed = true
+  chooseGame(draft, hanabi)
+  assert.equal(draft.mode, 'solo')
+})
+
 test('one player is enough only when they can play cooperatively', () => {
   assert.equal(problemOf(filledDraft(catan, ['ada']), 'spelers'), 'too-few-players')
   const draft = filledDraft(azul, ['ada'])

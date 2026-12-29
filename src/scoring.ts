@@ -4,6 +4,9 @@
 export type Mode = 'solo' | 'teams' | 'coop'
 export type Scoring = 'order' | 'highest' | 'lowest'
 
+/** All of them, in the order to show them. */
+export const MODES: Mode[] = ['solo', 'teams', 'coop']
+
 /** Solo has one player per side. Cooperative has one side, with position 1 (won) or 2 (lost). */
 export interface Side {
   playerIds: string[]
