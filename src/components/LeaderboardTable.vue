@@ -41,7 +41,7 @@ const record = metricByKey('record')
 
 const rows = computed(() => {
   const named = standings.map((standing) => {
-    const { name = text.leaderboard.unknownPlayer, thumbnail = '' } = playerById(standing.id) ?? {}
+    const { name = text.players.unknown, thumbnail = '' } = playerById(standing.id) ?? {}
     return { ...standing, name, thumbnail, highlighted: highlight.includes(standing.id) }
   })
   return sortPlayers(named, shown.value)
@@ -87,7 +87,7 @@ function openRow(event: MouseEvent, id: string) {
         <button
           type="button"
           class="quiet"
-          :aria-label="text.leaderboard.reverse(order)"
+          :aria-label="text.common.reverse(order)"
           @click="reverse"
         >
           {{ order }}

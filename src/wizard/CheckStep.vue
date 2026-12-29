@@ -106,7 +106,7 @@ function explainStored(stored: Play) {
     </CheckRow>
   </ul>
   <StepFooter
-    :label="draft.openedAt ? text.wizard.saveChanges : text.wizard.save"
+    :label="draft.openedAt ? text.wizard.saveChanges : text.common.save"
     :hint="
       problem === 'no-time'
         ? text.wizard.timeMissing

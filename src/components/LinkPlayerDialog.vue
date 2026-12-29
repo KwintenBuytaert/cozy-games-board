@@ -93,7 +93,7 @@ defineExpose({ open })
           {{ text.admin.existing }}
         </button>
         <button class="quiet" :aria-pressed="mode === 'new'" @click="mode = 'new'">
-          {{ text.admin.new }}
+          {{ text.players.new }}
         </button>
       </div>
 

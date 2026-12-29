@@ -51,7 +51,7 @@ async function remove(player: Player) {
 <template>
   <PageHeader :title="session?.name ?? text.sessions.title" back="/sessies">
     <template v-if="mayEdit" #action>
-      <a class="button quiet" :href="`#/sessies/${id}/bewerken`">{{ text.sessions.edit }}</a>
+      <a class="button quiet" :href="`#/sessies/${id}/bewerken`">{{ text.common.edit }}</a>
     </template>
   </PageHeader>
   <LiveContent :list="sessions">

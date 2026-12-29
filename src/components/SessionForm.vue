@@ -39,7 +39,7 @@ const dirty = computed(
 defineExpose({ dirty })
 
 function check(values: SessionInput) {
-  if (!values.name) return { message: text.sessions.nameMissing, field: nameField }
+  if (!values.name) return { message: text.common.nameMissing, field: nameField }
   if (!values.startDate) return { message: text.sessions.datesMissing, field: startField }
   if (!values.endDate) return { message: text.sessions.datesMissing, field: endField }
   if (values.endDate < values.startDate) {
@@ -73,7 +73,7 @@ async function submitForm() {
   <div class="content">
     <form :id novalidate @submit.prevent="submitForm" @input="error = ''">
       <div class="field name">
-        <label :for="`${id}-name`">{{ text.sessions.name }}</label>
+        <label :for="`${id}-name`">{{ text.common.name }}</label>
         <input
           :id="`${id}-name`"
           ref="nameField"

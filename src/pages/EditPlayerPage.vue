@@ -21,7 +21,7 @@ onMounted(() => {
 })
 
 function done() {
-  showToast(text.players.saved)
+  showToast(text.common.saved)
   go(profile, { replace: true })
 }
 </script>
