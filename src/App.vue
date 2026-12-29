@@ -4,7 +4,14 @@ import AppShell from './AppShell.vue'
 import InstallButton from './components/InstallButton.vue'
 import ThemeButton from './components/ThemeButton.vue'
 import Toast from './components/Toast.vue'
+import { go } from './router'
 import { text } from './text'
+
+// Always starts at the played games, whatever page was open when someone signed out.
+function start() {
+  go('/', { replace: true })
+  signIn()
+}
 </script>
 
 <template>
@@ -20,7 +27,7 @@ import { text } from './text'
       <p v-if="account.status === 'loading'" class="muted">{{ text.common.loading }}</p>
 
       <template v-else-if="account.status === 'signed-out'">
-        <button @click="signIn">{{ text.account.signIn }}</button>
+        <button @click="start">{{ text.account.signIn }}</button>
         <p v-if="account.error" class="error" role="alert">{{ account.error }}</p>
         <InstallButton />
       </template>
