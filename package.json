@@ -8,11 +8,14 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:local": "npx --yes firebase-tools@16 emulators:exec --ui --project demo-cozy-games-board \"node scripts/seed-local.js && vite --mode emulator\"",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "vue-tsc --noEmit"
+    "check": "vue-tsc --noEmit",
+    "test": "npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-cozy-games-board \"node --test tests/*.test.js\""
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {
