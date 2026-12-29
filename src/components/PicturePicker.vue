@@ -17,19 +17,21 @@ const picture = defineModel<Picture | null>()
 const busy = defineModel<boolean>('busy', { default: false })
 
 const error = ref('')
-const input = useTemplateRef('input')
+const cameraInput = useTemplateRef('cameraInput')
+const fileInput = useTemplateRef('fileInput')
 const chooseButton = useTemplateRef('chooseButton')
 const shown = computed(() =>
   picture.value === undefined ? props.thumbnail : (picture.value?.thumbnail ?? ''),
 )
 
 // The buttons stay enabled while busy, because disabling one loses the keyboard focus.
-function choose() {
-  if (!busy.value) input.value!.click()
+function open(input: HTMLInputElement) {
+  if (!busy.value) input.click()
 }
 
-async function prepare() {
-  const file = input.value!.files?.[0]
+async function prepare(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
   if (!file) return
   busy.value = true
   error.value = ''
@@ -40,7 +42,7 @@ async function prepare() {
     error.value = reason.message
   } finally {
     busy.value = false
-    if (input.value) input.value.value = '' // so the same file can be chosen again
+    input.value = '' // so the same file can be chosen again
   }
 }
 
@@ -57,11 +59,19 @@ function remove() {
     <Avatar :kind :id :name :thumbnail="shown" size="l" />
     <div class="actions">
       <button
+        type="button"
+        class="quiet camera"
+        :aria-disabled="busy"
+        @click="open(cameraInput!)"
+      >
+        {{ text.picture.take }}
+      </button>
+      <button
         ref="chooseButton"
         type="button"
         class="quiet"
         :aria-disabled="busy"
-        @click="choose"
+        @click="open(fileInput!)"
       >
         {{ shown ? text.picture.change : text.picture.choose }}
       </button>
@@ -71,8 +81,16 @@ function remove() {
       <p class="small" role="status">{{ busy ? text.picture.busy : '' }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </div>
-    <!-- Without `capture`, phones offer both the camera and existing pictures. -->
-    <input ref="input" type="file" accept="image/*" hidden @change="prepare" />
+    <!-- Two inputs: `capture` opens the camera only, and without it Android may offer only the gallery. -->
+    <input
+      ref="cameraInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      hidden
+      @change="prepare"
+    />
+    <input ref="fileInput" type="file" accept="image/*" hidden @change="prepare" />
   </div>
 </template>
 
@@ -90,6 +108,13 @@ function remove() {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+
+/* Computers ignore `capture` and would open the same file window twice. */
+@media not (pointer: coarse) {
+  .camera {
+    display: none;
+  }
 }
 
 .error {

@@ -416,6 +416,7 @@ export const text = {
     failed: 'Bewaren is niet gelukt. Probeer het opnieuw.',
   },
   picture: {
+    take: 'Foto maken',
     choose: 'Foto kiezen',
     change: 'Andere foto kiezen',
     remove: 'Foto verwijderen',
