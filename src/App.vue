@@ -16,7 +16,7 @@ import { text } from './text'
     <p>{{ text.common.tagline }}</p>
 
     <div class="account" aria-live="polite">
-      <p v-if="account.status === 'loading'" class="muted">{{ text.account.loading }}</p>
+      <p v-if="account.status === 'loading'" class="muted">{{ text.common.loading }}</p>
 
       <template v-else-if="account.status === 'signed-out'">
         <button @click="signIn">{{ text.account.signIn }}</button>

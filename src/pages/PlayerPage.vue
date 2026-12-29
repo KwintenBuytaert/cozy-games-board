@@ -14,7 +14,7 @@ const player = computed(() => playerById(id))
 <template>
   <PageHeader :title="player?.name ?? text.players.title" back="/spelers">
     <template v-if="player && mayEditPlayer(id)" #action>
-      <a class="button quiet" :href="`#/spelers/${id}/bewerken`">{{ text.players.edit }}</a>
+      <a class="button quiet" :href="`#/spelers/${id}/bewerken`">{{ text.common.edit }}</a>
     </template>
   </PageHeader>
   <LiveContent :list="players">

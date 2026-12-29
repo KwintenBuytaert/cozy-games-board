@@ -26,7 +26,7 @@ function update(input: SessionInput) {
 }
 
 function done() {
-  showToast(text.sessions.saved)
+  showToast(text.common.saved)
   go(detail, { replace: true })
 }
 </script>

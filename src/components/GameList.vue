@@ -39,7 +39,7 @@ const found = computed(() => {
         <button
           type="button"
           class="quiet"
-          :aria-label="text.games.reverse(order)"
+          :aria-label="text.common.reverse(order)"
           @click="descending = !descending"
         >
           {{ order }}

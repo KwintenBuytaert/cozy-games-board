@@ -35,6 +35,13 @@ export function findRoute<T extends { path: string }>(routes: T[], path: string)
   return undefined
 }
 
+/** The path itself or the nearest one above it: '/spelers' for '/spelers/12'. */
+export function closestPath(paths: string[], path: string): string | undefined {
+  return paths
+    .filter((candidate) => path === candidate || path.startsWith(`${candidate}/`))
+    .sort((a, b) => b.length - a.length)[0]
+}
+
 function decode(part: string) {
   try {
     return decodeURIComponent(part)

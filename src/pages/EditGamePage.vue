@@ -16,7 +16,7 @@ const form = useTemplateRef('form')
 beforeLeave(() => !!form.value?.dirty)
 
 function done() {
-  showToast(text.games.saved)
+  showToast(text.common.saved)
   go(detail, { replace: true })
 }
 </script>

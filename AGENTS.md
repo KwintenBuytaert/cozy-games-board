@@ -14,8 +14,9 @@ A place to collect simple, formatted rules for board games, and to track plays d
 
 ## Status
 
-An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
-navigation bar and a menu. Players can be listed, added and edited, with a picture, and the admin
+An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts and pages. The
+navigation bar has the played games and the leaderboard; the menu button at the top right of every
+page (`src/AppShell.vue`) opens the rest. Players can be listed, added and edited, with a picture, and the admin
 links each account to a player. Games can be listed, added and edited by everyone approved. Sessions
 can be created and edited, with players added and removed, and `src/data/sessions.ts` knows which one
 is current (`currentSession`, `participants`). Everyone in a session can log a play with the wizard

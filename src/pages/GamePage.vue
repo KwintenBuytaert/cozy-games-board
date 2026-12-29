@@ -26,7 +26,7 @@ const details = computed(() => {
 <template>
   <PageHeader :title="game?.name ?? text.games.title" back="/spellen">
     <template v-if="game" #action>
-      <a class="button quiet" :href="`#/spellen/${id}/bewerken`">{{ text.games.edit }}</a>
+      <a class="button quiet" :href="`#/spellen/${id}/bewerken`">{{ text.common.edit }}</a>
     </template>
   </PageHeader>
   <LiveContent :list="games">

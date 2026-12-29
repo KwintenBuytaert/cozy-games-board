@@ -5,26 +5,28 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import { waitingMembers } from './data/members'
 import NotFoundPage from './pages/NotFoundPage.vue'
 import { onAskToLeave, restoreScroll, route } from './router'
-import { availableLinks, pageFor } from './routes'
+import { availableLinks, markCurrent, pageFor } from './routes'
 import { text } from './text'
 
 const main = useTemplateRef('main')
 const menu = useTemplateRef('menu')
+const menuButton = useTemplateRef('menuButton')
 const leaveDialog = useTemplateRef('leaveDialog')
 
 const page = computed(() => pageFor(route.name)?.component ?? NotFoundPage)
 const links = computed(() =>
-  availableLinks([
-    { page: 'start', label: text.nav.plays },
-    { page: 'leaderboard', label: text.nav.leaderboard },
-    { page: 'players', label: text.nav.players },
-  ]),
+  markCurrent(
+    availableLinks([
+      { page: 'start', label: text.nav.plays },
+      { page: 'leaderboard', label: text.nav.leaderboard },
+    ]),
+  ),
 )
 
-// 'page' for the page itself, 'true' for a page below it: '/spelers/12' is part of Spelers.
-function current(path: string) {
-  if (route.path === path) return 'page'
-  return route.path.startsWith(`${path}/`) ? 'true' : undefined
+// Closing the menu returns the focus to what had it. Safari doesn't focus a button that is clicked.
+function openMenu() {
+  menuButton.value?.focus()
+  menu.value?.open()
 }
 
 // Focus tells screen readers that there is a new page.
@@ -49,23 +51,29 @@ onMounted(() => {
         :key="link.page"
         class="tab"
         :href="`#${link.path}`"
-        :aria-current="current(link.path)"
+        :aria-current="link.current"
         >{{ link.label }}</a
       >
+    </nav>
+    <header>
       <button
-        class="tab"
+        ref="menuButton"
+        type="button"
+        class="quiet menu-button"
         aria-haspopup="dialog"
         :aria-label="
-          waitingMembers.length ? text.nav.waiting(text.nav.menu, waitingMembers.length) : undefined
+          waitingMembers.length
+            ? text.nav.waiting(text.nav.menu, waitingMembers.length)
+            : text.nav.menu
         "
-        @click="menu?.open()"
+        @click="openMenu"
       >
-        <span class="label">
-          {{ text.nav.menu }}
-          <span v-if="waitingMembers.length" class="badge">{{ waitingMembers.length }}</span>
-        </span>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span v-if="waitingMembers.length" class="badge">{{ waitingMembers.length }}</span>
       </button>
-    </nav>
+    </header>
     <main ref="main">
       <component :is="page" :key="route.path" />
     </main>
@@ -80,15 +88,50 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.shell {
+  --side-bar: 0px;
+  --page-width: 47.5rem; /* 45rem of content */
+  --page-top: calc(1.5rem + env(safe-area-inset-top));
+  --page-right: max(1.25rem, env(safe-area-inset-right));
+  /* What PageHeader leaves free for the menu button: its width and a gap, less the margin that a wide
+     screen has beside the page anyway. */
+  --menu-room: clamp(0px, 3.25rem - (100vw - var(--side-bar) - var(--page-width)) / 2, 3.25rem);
+
+  padding-left: var(--side-bar);
+}
+
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 1.25rem;
-  max-width: 47.5rem; /* 45rem of content */
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: calc(1.5rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
-    calc(var(--bottom-bar) + 1.5rem) max(1.25rem, env(safe-area-inset-left));
+  padding: var(--page-top) var(--page-right) calc(var(--bottom-bar) + 1.5rem)
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+/* Scrolls along with the page, or it would cover what is below it. */
+.menu-button {
+  position: absolute;
+  z-index: 1;
+  top: var(--page-top);
+  right: var(--page-right);
+  width: 2.75rem;
+  padding: 0;
+}
+
+.menu-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.menu-button .badge {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
 }
 
 nav {
@@ -115,14 +158,10 @@ nav {
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
   transition: background-color 150ms;
-}
-
-.label {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
 }
 
 .tab:hover {
@@ -137,7 +176,7 @@ nav {
 
 @media (min-width: 60rem) {
   .shell {
-    padding-left: 14rem;
+    --side-bar: 14rem;
   }
 
   nav {
@@ -145,9 +184,8 @@ nav {
     grid-auto-flow: row;
     align-content: start;
     gap: 0.25rem;
-    width: 14rem;
-    padding: calc(1.5rem + env(safe-area-inset-top)) 1rem 1.5rem
-      max(1rem, env(safe-area-inset-left));
+    width: var(--side-bar);
+    padding: var(--page-top) 1rem 1.5rem max(1rem, env(safe-area-inset-left));
     border-top: 0;
     border-right: 1px solid var(--line);
     overflow-y: auto;
@@ -157,6 +195,7 @@ nav {
     justify-content: start;
     padding: 0 1rem;
     font-size: 1rem;
+    text-align: start;
   }
 }
 </style>

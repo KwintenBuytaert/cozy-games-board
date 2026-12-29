@@ -10,7 +10,7 @@ const form = useTemplateRef('form')
 beforeLeave(() => !!form.value?.dirty)
 
 function done(_id: string, name: string) {
-  showToast(text.games.added(name))
+  showToast(text.common.added(name))
   go('/spellen', { replace: true })
 }
 </script>
