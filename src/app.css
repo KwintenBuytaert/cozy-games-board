@@ -153,6 +153,11 @@ dialog {
   overscroll-behavior: contain;
 }
 
+dialog h2 {
+  color: var(--text);
+  font-size: 1.25rem;
+}
+
 dialog[open] {
   animation: appear 150ms ease-out;
 }

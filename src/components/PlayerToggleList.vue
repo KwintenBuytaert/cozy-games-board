@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { Player } from '../data/types'
 import { matchesSearch } from '../search'
 import { text } from '../text'
 import Avatar from './Avatar.vue'
+import ModalDialog from './ModalDialog.vue'
 import PlayerForm from './PlayerForm.vue'
 
 // Choose players by tapping them. The model holds their IDs, in the order in which they were chosen.
@@ -36,7 +37,6 @@ async function toggle(id: string, event: MouseEvent) {
 // "Nieuwe speler"
 const dialog = useTemplateRef('dialog')
 const form = useTemplateRef('form')
-const titleId = useId()
 const formOpen = ref(false)
 const formNumber = ref(0) // each time an empty form
 
@@ -47,7 +47,7 @@ async function openForm() {
   formNumber.value++
   formOpen.value = true
   await nextTick()
-  dialog.value!.showModal()
+  dialog.value!.open()
 }
 
 function added(id: string) {
@@ -89,18 +89,16 @@ function added(id: string) {
       {{ players.length ? text.common.noResults(query) : (empty ?? text.playerChoice.empty) }}
     </p>
 
-    <dialog ref="dialog" :aria-labelledby="titleId" @close="formOpen = false">
-      <div class="new">
-        <div class="title">
-          <h2 :id="titleId">{{ text.players.new }}</h2>
-          <button type="button" class="quiet" @click="dialog?.close()">
-            {{ text.common.cancel }}
-          </button>
-        </div>
-        <!-- Stays after closing, so a player that was still being saved gets selected too. -->
-        <PlayerForm v-if="formNumber" ref="form" :key="formNumber" @saved="added" />
-      </div>
-    </dialog>
+    <ModalDialog
+      ref="dialog"
+      :title="text.players.new"
+      :close-text="text.common.cancel"
+      keep-open
+      @close="formOpen = false"
+    >
+      <!-- Stays after closing, so a player that was still being saved gets selected too. -->
+      <PlayerForm v-if="formNumber" ref="form" :key="formNumber" @saved="added" />
+    </ModalDialog>
   </div>
 </template>
 
@@ -134,23 +132,5 @@ function added(id: string) {
 
 .reorder-move {
   transition: transform 200ms ease;
-}
-
-.new {
-  display: grid;
-  gap: 1rem;
-  padding: 1.25rem;
-}
-
-.title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-h2 {
-  color: var(--text);
-  font-size: 1.25rem;
 }
 </style>

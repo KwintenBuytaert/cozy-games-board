@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { isTaken, linkPlayer } from '../data/members'
 import { playerById, players, type PlayerInput } from '../data/players'
 import { errorMessage } from '../data/save'
@@ -9,11 +9,11 @@ import { text } from '../text'
 import { showToast } from '../toast'
 import Avatar from './Avatar.vue'
 import LiveContent from './LiveContent.vue'
+import ModalDialog from './ModalDialog.vue'
 import PlayerForm from './PlayerForm.vue'
 
 // "Wie is dit?": the admin links an account to a player. Someone who waits also gets access.
 const dialog = useTemplateRef('dialog')
-const titleId = useId()
 const member = ref<Member>()
 const mode = ref<'existing' | 'new'>('existing')
 const query = ref('')
@@ -45,11 +45,7 @@ async function open(who: Member) {
   mode.value = 'existing'
   query.value = chosenId.value = error.value = ''
   await nextTick()
-  dialog.value!.showModal()
-}
-
-function close() {
-  if (!saving.value) dialog.value!.close()
+  dialog.value!.open()
 }
 
 async function link(playerId: string, newPlayer?: PlayerInput) {
@@ -68,7 +64,7 @@ async function linkChosen() {
   error.value = ''
   try {
     await link(chosen.value.id)
-    close()
+    dialog.value?.close()
   } catch (reason) {
     error.value = errorMessage(reason)
   }
@@ -78,19 +74,15 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog
+  <ModalDialog
     ref="dialog"
-    :aria-labelledby="titleId"
-    @cancel="saving && $event.preventDefault()"
+    :title="text.admin.who"
+    :close-text="text.common.cancel"
+    keep-open
+    :busy="saving"
     @close="member = undefined"
   >
-    <div v-if="member" class="content">
-      <div class="top">
-        <h2 :id="titleId">{{ text.admin.who }}</h2>
-        <button class="quiet" :aria-disabled="saving" @click="close">
-          {{ text.common.cancel }}
-        </button>
-      </div>
+    <template v-if="member">
       <p class="who">
         {{ name }}
         <span v-if="member.name" class="small">{{ member.email }}</span>
@@ -131,27 +123,15 @@ defineExpose({ open })
           <button :aria-disabled="saving || !chosen">{{ submitText }}</button>
         </form>
       </LiveContent>
-      <PlayerForm v-else :name="member.name" :submit="submitText" :save="link" @saved="close" />
-    </div>
-  </dialog>
+      <PlayerForm v-else :name="member.name" :submit="submitText" :save="link" @saved="dialog?.close()" />
+    </template>
+  </ModalDialog>
 </template>
 
 <style scoped>
-.content,
 form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
-.content {
-  padding: 1.25rem;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
 }
 
@@ -162,11 +142,6 @@ form {
 
 .who .small {
   display: block;
-}
-
-h2 {
-  color: var(--text);
-  font-size: 1.25rem;
 }
 
 .modes {
