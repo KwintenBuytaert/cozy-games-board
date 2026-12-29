@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { account, signIn, signOut } from './account'
 import AppShell from './AppShell.vue'
 import InstallButton from './components/InstallButton.vue'
 import ThemeButton from './components/ThemeButton.vue'
 import Toast from './components/Toast.vue'
-import { go } from './router'
+import { go, route } from './router'
 import { text } from './text'
 
-// Always starts at the played games, whatever page was open when someone signed out.
+const invited = computed(() => route.name === 'join-session')
+
+// Always starts at the played games, whatever page was open when someone signed out. Only an
+// invitation stays open.
 function start() {
-  go('/', { replace: true })
+  if (!invited.value) go('/', { replace: true })
   signIn()
 }
 </script>
@@ -27,6 +31,7 @@ function start() {
       <p v-if="account.status === 'loading'" class="muted">{{ text.common.loading }}</p>
 
       <template v-else-if="account.status === 'signed-out'">
+        <p v-if="invited" class="card">{{ text.invite.signIn }}</p>
         <button @click="start">{{ text.account.signIn }}</button>
         <p v-if="account.error" class="error" role="alert">{{ account.error }}</p>
         <InstallButton />
@@ -35,6 +40,7 @@ function start() {
       <template v-else>
         <p v-if="account.status === 'pending'" class="card">
           {{ text.account.waiting(account.name) }}
+          <template v-if="invited">{{ text.invite.waiting }}</template>
         </p>
         <p v-else-if="account.status === 'unlinked'" class="card">{{ text.account.unlinked }}</p>
         <p v-else-if="account.status === 'offline'" class="card">{{ text.account.offline }}</p>

@@ -53,6 +53,14 @@ export interface Participant extends Metrics {
   id: string
   addedBy: string
   addedAt: Timestamp
+  invite?: string // the code of the invite link, for who joined that way
+}
+
+/** A link to join a session. The `id` is its secret code: who knows it may join. */
+export interface Invite {
+  id: string
+  createdBy: string
+  createdAt: Timestamp
 }
 
 /** The part of a play that is also kept in `GameResults`. */

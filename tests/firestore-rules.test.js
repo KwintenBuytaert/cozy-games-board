@@ -374,6 +374,71 @@ test('everyone in a session can add a group of players to it', async () => {
   )
 })
 
+const CODE = 'abcdefghij0123456789'
+const INVITE = `sessions/s/invites/${CODE}`
+
+test('people in a session can make, list and delete invite links', async () => {
+  await only(IN_SESSION, (db, uid) =>
+    setDoc(doc(db, 'sessions/s/invites', uid.padEnd(20, 'x')), created(uid)),
+  )
+  await denied(setDoc(doc(player, 'sessions/s/invites/short'), created('player')))
+  await denied(setDoc(doc(player, INVITE), created('admin')))
+  await denied(setDoc(doc(player, INVITE), { ...created('player'), extra: true }))
+
+  await setDoc(doc(owner, INVITE), created('creator'))
+  await only(IN_SESSION, (db) => getDocs(collection(db, 'sessions/s/invites')))
+  await only(APPROVED, (db) => getDoc(doc(db, INVITE)))
+  await denied(updateDoc(doc(player, INVITE), { createdBy: 'player' }))
+  await only(IN_SESSION, async (db) => {
+    await setDoc(doc(owner, INVITE), created('creator'))
+    await deleteDoc(doc(db, INVITE))
+  })
+})
+
+test('someone approved can join with an invite link, and only as themselves', async () => {
+  await setDoc(doc(owner, INVITE), created('creator'))
+  await setDoc(doc(owner, 'sessions/other'), newSession('creator'))
+  const join = (db, uid, playerId, changes = {}, session = 's') =>
+    setDoc(doc(db, 'sessions', session, 'participants', playerId), {
+      ...newParticipant(uid),
+      invite: CODE,
+      ...changes,
+    })
+
+  await denied(join(outsider, 'outsider', 'noor'))
+  await denied(join(outsider, 'outsider', 'olga', { invite: 'x'.repeat(20) }))
+  await denied(join(outsider, 'outsider', 'olga', { invite: '' }))
+  await denied(join(outsider, 'outsider', 'olga', { invite: 5 }))
+  await denied(join(outsider, 'outsider', 'olga', { plays: 1 }))
+  await denied(join(outsider, 'outsider', 'olga', { extra: true }))
+  await denied(join(outsider, 'outsider', 'olga', {}, 'other'))
+  await denied(join(unlinked, 'unlinked', 'olga'))
+  await denied(join(waiting, 'waiting', 'olga'))
+  await deleteDoc(doc(owner, 'sessions/s/participants/rik'))
+  await denied(join(revoked, 'revoked', 'rik'))
+
+  // As the app does.
+  await runTransaction(outsider, async (transaction) => {
+    const mine = await transaction.get(doc(outsider, 'sessions/s/participants/olga'))
+    assert.equal(mine.exists(), false)
+    assert.equal((await transaction.get(doc(outsider, INVITE))).exists(), true)
+    transaction.set(mine.ref, { ...newParticipant('outsider'), invite: CODE })
+  })
+  await getDocs(collection(outsider, 'sessions/s/plays'))
+  await updateDoc(doc(outsider, 'sessions/s/participants/olga'), { plays: increment(1) })
+})
+
+test('an invite link that was turned off no longer works', async () => {
+  await setDoc(doc(owner, INVITE), created('creator'))
+  await deleteDoc(doc(player, INVITE))
+  await denied(
+    setDoc(doc(outsider, 'sessions/s/participants/olga'), {
+      ...newParticipant('outsider'),
+      invite: CODE,
+    }),
+  )
+})
+
 test('a participant can save, correct and delete a play with 12 players', async () => {
   const ids = ['pip', ...Array.from({ length: 11 }, (_, index) => `player${index}`)]
   const batch = writeBatch(owner)

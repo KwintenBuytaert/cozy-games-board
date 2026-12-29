@@ -239,7 +239,9 @@ service cloud.firestore {
         // People may ask for their own document in any session, to find out where they take part.
         allow get: if isMe(playerId) || inSession(sessionId);
         allow list: if inSession(sessionId);
-        allow create: if canAddParticipants(sessionId) && startsAtZero();
+        allow create: if canAddParticipants(sessionId) && startsAtZero([]);
+        // With an invite link, people add themselves.
+        allow create: if isMe(playerId) && hasInvite() && startsAtZero(['invite']);
         allow update: if inSession(sessionId)
           && changesOnly(['plays', 'wins', 'rankedPlays', 'rankSum',
             'playedWith', 'lostTo', 'assistedBy'])
@@ -258,10 +260,17 @@ service cloud.firestore {
             && metrics.assistedBy is map;
         }
 
-        function startsAtZero() {
+        function hasInvite() {
+          let code = request.resource.data.invite;
+          return code is string
+            && code.matches('[A-Za-z0-9]{20}')
+            && exists(/databases/$(database)/documents/sessions/$(sessionId)/invites/$(code));
+        }
+
+        function startsAtZero(extraKeys) {
           let added = request.resource.data;
           return hasExactly(['addedBy', 'addedAt', 'plays', 'wins', 'rankedPlays', 'rankSum',
-              'playedWith', 'lostTo', 'assistedBy'])
+              'playedWith', 'lostTo', 'assistedBy'].concat(extraKeys))
             && hasMetrics()
             && added.addedBy == request.auth.uid
             && added.addedAt == request.time
@@ -273,6 +282,17 @@ service cloud.firestore {
             && added.lostTo.size() == 0
             && added.assistedBy.size() == 0;
         }
+      }
+
+      // Links to join the session. The ID is the secret code in the link, so only people in the
+      // session may list them. Someone who already knows a code may look whether it still works.
+      match /invites/{code} {
+        allow get: if isApproved();
+        allow list, delete: if inSession(sessionId);
+        allow create: if inSession(sessionId)
+          && code.matches('[A-Za-z0-9]{20}')
+          && hasExactly(['createdBy', 'createdAt'])
+          && createdNow();
       }
 
       match /plays/{playId} {
