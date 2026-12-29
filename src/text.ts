@@ -60,8 +60,6 @@ export const text = {
     approve: 'Goedkeuren',
     approveAs: (name: string) => `Goedkeuren als ${name}`,
     approved: (name: string) => `${name} heeft nu toegang.`,
-    approveAgain: (name: string) => `${name} opnieuw toegang geven?`,
-    approveAgainText: (player: string) => `Dit account blijft gekoppeld aan de speler ${player}.`,
     link: 'Koppel speler',
     linkTo: (name: string) => `Koppelen aan ${name}`,
     linked: (name: string) => `${name} is gekoppeld.`,
