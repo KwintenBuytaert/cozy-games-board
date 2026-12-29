@@ -4,7 +4,9 @@ import './app.css'
 import './install'
 import { startRouter } from './router'
 import { routes } from './routes'
+import { startTheme } from './theme'
 
+startTheme()
 startRouter(routes)
 createApp(App).mount('#app')
 

@@ -261,10 +261,6 @@ thead button {
   font-weight: 600;
 }
 
-thead [aria-sort] button {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
 tbody tr {
   border-top: 1px solid var(--line);
   cursor: pointer;

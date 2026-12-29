@@ -81,7 +81,6 @@ function added(id: string) {
         >
           <Avatar kind="player" :id="player.id" :name="player.name" :thumbnail="player.thumbnail" size="s" />
           <span class="grow">{{ player.name }}</span>
-          <span v-if="selected.includes(player.id)" class="check" aria-hidden="true">✓</span>
         </button>
       </li>
     </TransitionGroup>
@@ -116,18 +115,6 @@ function added(id: string) {
 .top button {
   flex: none;
   padding-inline: 0.75rem;
-}
-
-/* A border inside the row, so nothing moves or grows. */
-.row[aria-pressed='true'] {
-  border-radius: var(--radius-s);
-  box-shadow: inset 0 0 0 2px var(--selected);
-}
-
-.check {
-  padding-right: 0.25rem;
-  color: var(--selected);
-  font-weight: 700;
 }
 
 .reorder-move {

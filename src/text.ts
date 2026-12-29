@@ -286,4 +286,15 @@ export const text = {
     text: 'Wat je hebt ingevuld, is nog niet bewaard en gaat verloren.',
     confirm: 'Verlaten',
   },
+  theme: {
+    title: 'Weergave',
+    mode: 'Modus',
+    modes: { auto: 'Automatisch', light: 'Licht', dark: 'Donker' },
+    color: 'Kleur',
+    colors: {
+      'purple-yellow': 'Paars en geel',
+      'pink-blue': 'Roze en blauw',
+      'red-green': 'Rood en groen',
+    },
+  },
 }

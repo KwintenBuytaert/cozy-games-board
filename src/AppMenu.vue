@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { account, signOut } from './account'
 import InstallButton from './components/InstallButton.vue'
 import ModalDialog from './components/ModalDialog.vue'
+import ThemeButton from './components/ThemeButton.vue'
 import { waitingMembers } from './data/members'
 import { availableLinks, markCurrent } from './routes'
 import { text } from './text'
@@ -47,6 +48,7 @@ defineExpose({
       </li>
     </ul>
     <InstallButton />
+    <ThemeButton />
     <div class="account">
       <p class="small">{{ text.account.signedInAs(account.name) }}</p>
       <button class="quiet" @click="signOut">{{ text.account.signOut }}</button>

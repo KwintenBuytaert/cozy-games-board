@@ -82,10 +82,14 @@ async function revoke(member: Member) {
               </span>
               <span class="small email">{{ member.email }}</span>
             </div>
-            <button v-if="group.waiting" class="compact" @click="linkDialog!.open(member)">
+            <button v-if="group.waiting" class="quiet accent compact" @click="linkDialog!.open(member)">
               {{ text.admin.approve }}
             </button>
-            <button v-else-if="!member.playerId" class="compact" @click="linkDialog!.open(member)">
+            <button
+              v-else-if="!member.playerId"
+              class="quiet accent compact"
+              @click="linkDialog!.open(member)"
+            >
               {{ text.admin.link }}
             </button>
             <button
@@ -190,10 +194,6 @@ strong {
 
 .details {
   overflow-wrap: anywhere;
-}
-
-button.error {
-  color: var(--error);
 }
 
 @media (min-width: 48rem) {

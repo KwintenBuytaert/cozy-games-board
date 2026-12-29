@@ -40,8 +40,9 @@ const letter = computed(() => [...props.name.trim()][0]?.toUpperCase())
   width: var(--size);
   height: var(--size);
   overflow: hidden;
-  background: var(--soft);
-  color: var(--accent);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--muted);
   font: 700 calc(var(--size) * 0.36) / 1 var(--font-title);
 }
 
@@ -63,10 +64,6 @@ const letter = computed(() => [...props.name.trim()][0]?.toUpperCase())
 
 .game {
   border-radius: min(var(--radius-s), 25%);
-}
-
-.meeple {
-  background: color-mix(in srgb, var(--meeple) 20%, var(--surface));
 }
 
 .meeple svg {

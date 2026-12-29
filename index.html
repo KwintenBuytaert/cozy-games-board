@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Bordspellen, sessies en scores op één plek." />
-    <meta name="theme-color" content="#2f6b4f" />
+    <meta name="theme-color" content="#6a2fd0" />
+    <script>
+      // Before the first paint, so the wrong colors never flash. Keep in step with src/theme.ts,
+      // which does the rest. app.css ignores unknown values.
+      try {
+        const { dataset } = document.documentElement
+        dataset.mode = localStorage.getItem('cozy-games-board-mode')
+        dataset.color = localStorage.getItem('cozy-games-board-color')
+      } catch {}
+    </script>
     <link rel="icon" href="./icon-small.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />

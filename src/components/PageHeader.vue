@@ -56,6 +56,7 @@ header > :first-child {
   align-items: center;
   min-height: 2.75rem;
   padding: 0;
+  border: 0;
   gap: 0.25rem;
   background: transparent;
   color: var(--accent);
