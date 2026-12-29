@@ -12,18 +12,21 @@ npm install
 npm run dev:local # develop with a local Firebase and test accounts, no real data
 npm run dev       # develop with the real Firebase project
 npm test          # test the security rules against a local Firebase
+npm run test:unit # unit tests, without Firebase
 npm run check     # type check
 npm run build     # production build in dist/
 npm run preview   # serve the build, including offline support
 ```
 
-`dev:local` and `test` download the Firebase emulator on first use. They need Node 22 or
-newer and Java 25 or newer. The test accounts are Ada (admin), Pip (player) and Wes (waiting);
+Everything needs Node 22.18 or newer. `dev:local` and `test` download the Firebase emulator on
+first use, and also need Java 25 or newer. The test accounts are Ada (admin), Pip (player) and Wes (waiting);
 their data is gone when you stop. The emulator's own pages are at http://localhost:4000.
 
 `dev`, `build` and `preview` need the four `VITE_FIREBASE_*` values in `.env.local`.
 
-Every push to `main` is type-checked, built and deployed to GitHub Pages.
+Every push to `main` is type-checked, unit tested, built and deployed to GitHub Pages.
+
+All text on screen is in Dutch (Belgium) and lives in `src/text.ts`.
 
 ## Access
 
@@ -45,7 +48,8 @@ shows it the next time it is opened.
 
 ## Planned
 
-- **Games:** formatted rules, plus a score setup per game (position or points).
-- **Score formula:** converts a game's result to a common scale.
-- **Sessions:** plays with players, winner and points.
-- **Session board:** most plays, most wins and a leaderboard on converted scores.
+- **Games:** a shared list, each scored by order, highest points or lowest points, and played solo,
+  in teams or cooperatively. Formatted rules may follow later.
+- **Sessions:** plays with players, places and points, visible only to the people in the session.
+  Others see just its name and dates.
+- **Leaderboard:** per session, on wins, win rate, average ranking and more.

@@ -1,7 +1,10 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import './app.css'
+import { startRouter } from './router'
+import { routes } from './routes'
 
+startRouter(routes)
 createApp(App).mount('#app')
 
 // Only in the built app: during development a cache would hide your changes.

@@ -5,22 +5,30 @@
 A place to collect simple, formatted rules for board games, and to track plays during a
 "session" (a week or any other period): who played, who won and all the points.
 
-- Each game has a configurable score section: position only, or numbers.
-- Each game has a formula that transforms/rebases its score to a general score system.
-- The session board uses those converted scores. It shows most plays, most wins and a
-  leaderboard based on the relative scores.
+- Place decides everything; there are no score formulas. A game is scored by order, by highest
+  points or by lowest points.
+- A game lists the modes it supports: solo, teams, cooperative. Every play chooses one.
+- Each session has its own leaderboard, with metrics such as wins, win rate and average ranking.
+  There is no leaderboard across sessions.
+- Metrics are stored and updated when a play is saved, not recomputed on each visit.
 
 ## Status
 
-An installable, offline-capable app with Google sign-in and approval of players. Games, plays,
+An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
+navigation bar and a menu. The landing page is a temporary start page. Players, games, plays,
 sessions and pictures don't exist yet.
 
 ## Access
 
 - People sign in with Google (`src/account.ts`) and get a `members/{uid}` document with role
   `pending`. An admin approves them in the app (`src/MemberList.vue`), which makes them `player`.
-- Approved players may see everything and add plays, scores and pictures. Everyone else sees
-  nothing. An account is not the same as a player in a game: people can play without one.
+- Everyone else sees nothing. An account is not the same as a player in a game: people can play
+  without one.
+- Approved people see the name and picture of everyone in the app. They can add and edit games,
+  which all sessions share, and create sessions. They edit only their own profile; the admin can
+  edit all of them.
+- Sessions are private. Everyone in a session can add players to it, and log, correct or delete
+  its plays. Someone who is not in it sees only its name and dates. The admin sees and manages all.
 - The first admin was set by hand in the Firebase console. The app can't make admins.
 - Sign in with a popup, never a redirect: redirects break because the app runs on `github.io`
   and not on the Firebase domain.
@@ -74,12 +82,15 @@ npm install
 npm run dev:local # local Firebase with test accounts; use this for development
 npm run dev       # the real Firebase project, with real data
 npm test          # security rules, against a local Firebase
+npm run test:unit # unit tests, without Firebase
 npm run check     # type check
 npm run build     # production build in dist/
 npm run preview   # serve the build, including offline support
 ```
 
-Run `check` and `build` before calling a change done. The deploy runs both. Run `npm test` after
+Run `check`, `test:unit` and `build` before calling a change done. The deploy runs all three. Unit
+tests load `.ts` files directly, which needs Node 22.18 or newer. A file that is unit tested imports
+others with their extension (`'./scoring.ts'`), and never imports Firebase or `.vue` files. Run `npm test` after
 changing `firestore.rules`. It needs Java 25 or newer and downloads the Firebase emulator. If you
 can't run it, say so and ask the owner to.
 
@@ -88,9 +99,11 @@ can't run it, say so and ask the owner to.
 - **Deploy:** the owner's push to `main` runs `.github/workflows/deploy.yml` and publishes to
   https://kwintenbuytaert.github.io/cozy-games-board/
 - **Paths:** the app runs in a subfolder, so `base` is `./`. Use relative URLs. GitHub Pages has
-  no server-side rewrites, so use hash-based URLs if the app gets multiple pages.
+  no server-side rewrites, so pages live in the URL hash (`src/router.ts`). Register a page in
+  `src/routes.ts`; its links in the navigation and menu then appear by themselves.
+- **Text:** everything on screen is in Dutch (Belgium), informal, and lives in `src/text.ts`. Code,
+  comments and commits are in English.
 - **Offline:** `src/sw.js` is a template. `vite.config.js` fills in the version and file list at
   build time. Don't load code with `import()`: a tab left open during an update would fail.
 - **Browser storage:** all projects on `kwintenbuytaert.github.io` share it. Prefix every key and
   cache name with `cozy-games-board-`.
-- **Score formulas:** users will type these. Parse them; never use `eval` or `new Function`.

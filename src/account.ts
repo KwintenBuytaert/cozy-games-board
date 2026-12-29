@@ -8,6 +8,7 @@ import {
 } from 'firebase/auth'
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 import { auth, db } from './firebase'
+import { text } from './text'
 
 export type Role = 'pending' | 'player' | 'admin'
 
@@ -76,6 +77,7 @@ function watchRole(user: User) {
 
 export async function signIn() {
   account.error = ''
+  auth.languageCode = 'nl' // for Google's own window
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
   try {
@@ -96,12 +98,12 @@ function signInMessage(code?: string) {
     case 'auth/cancelled-popup-request':
       return ''
     case 'auth/popup-blocked':
-      return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.'
+      return text.account.popupBlocked
     case 'auth/network-request-failed':
-      return 'No connection. Go online to sign in.'
+      return text.account.noConnection
     case 'auth/unauthorized-domain':
-      return 'This address is not on the list of authorized domains in Firebase.'
+      return text.account.unauthorizedDomain
     default:
-      return 'Signing in did not work. Try again.'
+      return text.account.signInFailed
   }
 }

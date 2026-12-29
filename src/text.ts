@@ -1,0 +1,61 @@
+// All text on screen, in Dutch (Belgium). Kept in one place so another language can be added.
+export const text = {
+  common: {
+    appName: 'Cozy Games Board',
+    tagline: 'Bordspellen, sessies en scores op één plek.',
+    back: 'Terug',
+    cancel: 'Annuleren',
+    close: 'Sluiten',
+  },
+  nav: {
+    label: 'Hoofdnavigatie',
+    plays: 'Partijen',
+    leaderboard: 'Klassement',
+    players: 'Spelers',
+    menu: 'Menu',
+    games: 'Spellen',
+    sessions: 'Sessies',
+    admin: 'Beheer',
+  },
+  account: {
+    loading: 'Laden…',
+    signIn: 'Aanmelden met Google',
+    signOut: 'Afmelden',
+    signedInAs: (name: string) => `Aangemeld als ${name}`,
+    waiting: (name: string) =>
+      `Dag ${name}, je aanvraag wacht op goedkeuring. Deze pagina gaat vanzelf verder zodra je toegang hebt.`,
+    offline:
+      'Je bent offline. Maak één keer verbinding met internet om je account op dit toestel te laden.',
+    failed: 'Je account kon niet geladen worden. Herlaad de pagina om het opnieuw te proberen.',
+    popupBlocked:
+      'Je browser blokkeerde het aanmeldvenster. Sta pop-ups toe voor deze site en probeer het opnieuw.',
+    noConnection: 'Geen verbinding. Ga online om je aan te melden.',
+    unauthorizedDomain: 'Dit adres staat niet in de lijst met toegelaten domeinen in Firebase.',
+    signInFailed: 'Aanmelden is niet gelukt. Probeer het opnieuw.',
+  },
+  start: {
+    title: 'Partijen',
+    emptyTitle: 'Hier komen jullie partijen',
+    emptyText: 'Een partij toevoegen kan nog niet. We werken eraan.',
+  },
+  admin: {
+    title: 'Beheer',
+    accounts: 'Accounts',
+    admin: 'Beheerder',
+    adminYou: 'Beheerder (jij)',
+    approve: 'Goedkeuren',
+    revoke: 'Toegang intrekken',
+    loadFailed: 'De accounts konden niet geladen worden.',
+    changeFailed: (name: string) => `De toegang van ${name} kon niet gewijzigd worden.`,
+  },
+  notFound: {
+    title: 'Niet gevonden',
+    text: 'Deze pagina bestaat niet of is niet voor jou beschikbaar.',
+    home: 'Naar de startpagina',
+  },
+  leave: {
+    title: 'Pagina verlaten?',
+    text: 'Wat je hebt ingevuld, is nog niet bewaard en gaat verloren.',
+    confirm: 'Verlaten',
+  },
+}

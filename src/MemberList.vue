@@ -2,7 +2,10 @@
 import { onUnmounted, ref } from 'vue'
 import { collection, doc, onSnapshot, updateDoc } from 'firebase/firestore'
 import { account, type Role } from './account'
+import PageHeader from './components/PageHeader.vue'
 import { db } from './firebase'
+import { compareNames } from './format'
+import { text } from './text'
 
 interface Member {
   id: string
@@ -16,9 +19,7 @@ const error = ref('')
 
 // Requests first, then by name.
 function order(a: Member, b: Member) {
-  return (
-    Number(b.role === 'pending') - Number(a.role === 'pending') || a.name.localeCompare(b.name)
-  )
+  return Number(b.role === 'pending') - Number(a.role === 'pending') || compareNames(a.name, b.name)
 }
 
 const stop = onSnapshot(
@@ -29,8 +30,8 @@ const stop = onSnapshot(
       .sort(order)
   },
   (reason) => {
-    console.error('Could not load the players', reason)
-    error.value = 'The player list could not be loaded.'
+    console.error('Could not load the accounts', reason)
+    error.value = text.admin.loadFailed
   },
 )
 onUnmounted(stop)
@@ -41,43 +42,37 @@ async function setRole(member: Member, role: Role) {
     await updateDoc(doc(db, 'members', member.id), { role })
   } catch (reason) {
     console.error('Could not change the role', reason)
-    error.value = `Access for ${member.name || member.email} could not be changed.`
+    error.value = text.admin.changeFailed(member.name || member.email)
   }
 }
 </script>
 
 <template>
-  <section>
-    <h2>Players</h2>
+  <PageHeader :title="text.admin.title" />
+  <section class="stack">
+    <h2>{{ text.admin.accounts }}</h2>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <ul>
-      <li v-for="member in members" :key="member.id">
+    <ul class="stack">
+      <li v-for="member in members" :key="member.id" class="card">
         <div class="who">
           <strong>{{ member.name || member.email }}</strong>
-          <span>{{ member.email }}</span>
+          <span class="small">{{ member.email }}</span>
         </div>
-        <span v-if="member.role === 'admin'" class="role">
-          {{ member.id === account.uid ? 'Admin (you)' : 'Admin' }}
+        <span v-if="member.role === 'admin'" class="small">
+          {{ member.id === account.uid ? text.admin.adminYou : text.admin.admin }}
         </span>
         <button v-else-if="member.role === 'pending'" @click="setRole(member, 'player')">
-          Approve
+          {{ text.admin.approve }}
         </button>
-        <button v-else class="quiet" @click="setRole(member, 'pending')">Remove access</button>
+        <button v-else class="quiet" @click="setRole(member, 'pending')">
+          {{ text.admin.revoke }}
+        </button>
       </li>
     </ul>
   </section>
 </template>
 
 <style scoped>
-section {
-  margin-top: 2.5rem;
-}
-
-h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
-}
-
 ul {
   margin: 0;
   padding: 0;
@@ -86,14 +81,14 @@ ul {
 
 li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
+  gap: 0.75rem;
 }
 
 .who {
+  flex: 1 1 10rem;
   min-width: 0;
 }
 
@@ -103,14 +98,7 @@ li {
   overflow-wrap: anywhere;
 }
 
-.who span,
-.role {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-button,
-.role {
-  flex-shrink: 0;
+.who strong {
+  font-weight: 600;
 }
 </style>

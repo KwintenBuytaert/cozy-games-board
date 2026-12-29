@@ -1,71 +1,62 @@
 <script setup lang="ts">
 import { account, signIn, signOut } from './account'
-import MemberList from './MemberList.vue'
+import AppShell from './AppShell.vue'
+import Toast from './components/Toast.vue'
+import { text } from './text'
 </script>
 
 <template>
-  <main>
+  <!-- Nothing of the app is mounted before approval: the rules would refuse its data. -->
+  <AppShell v-if="account.status === 'approved'" />
+
+  <main v-else>
     <img :src="'./icon.svg'" alt="" width="72" height="72" />
-    <h1>Cozy Games Board</h1>
-    <p>Board game rules, sessions and scores in one place.</p>
+    <h1>{{ text.common.appName }}</h1>
+    <p>{{ text.common.tagline }}</p>
 
     <div class="account" aria-live="polite">
-      <p v-if="account.status === 'loading'" class="muted">Loading…</p>
+      <p v-if="account.status === 'loading'" class="muted">{{ text.account.loading }}</p>
 
       <template v-else-if="account.status === 'signed-out'">
-        <button @click="signIn">Sign in with Google</button>
+        <button @click="signIn">{{ text.account.signIn }}</button>
         <p v-if="account.error" class="error" role="alert">{{ account.error }}</p>
       </template>
 
       <template v-else>
-        <p v-if="account.status === 'pending'">
-          Hi {{ account.name }}, your request is waiting for approval. This page updates by itself
-          once you're in.
+        <p v-if="account.status === 'pending'" class="card">
+          {{ text.account.waiting(account.name) }}
         </p>
-        <p v-else-if="account.status === 'offline'">
-          You're offline. Connect once to load your account on this device.
-        </p>
-        <p v-else-if="account.status === 'failed'" class="error" role="alert">
-          Your account could not be loaded. Reload the page to try again.
-        </p>
-        <p v-else>Signed in as {{ account.name }}</p>
-        <button class="quiet" @click="signOut">Sign out</button>
+        <p v-else-if="account.status === 'offline'" class="card">{{ text.account.offline }}</p>
+        <p v-else class="card error" role="alert">{{ text.account.failed }}</p>
+        <button class="quiet" @click="signOut">{{ text.account.signOut }}</button>
       </template>
     </div>
-
-    <MemberList v-if="account.isAdmin" />
   </main>
+
+  <Toast />
 </template>
 
 <style scoped>
 main {
-  max-width: 40rem;
+  max-width: 32.5rem;
   margin: 0 auto;
-  padding: 4rem 1.5rem;
+  padding: calc(4rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 4rem
+    max(1.25rem, env(safe-area-inset-left));
 }
 
 img {
-  border-radius: 1rem;
+  border-radius: var(--radius-m);
 }
 
 h1 {
   margin: 1.25rem 0 0.5rem;
-  font-size: 2rem;
-  line-height: 1.15;
-}
-
-p {
-  margin: 0;
 }
 
 .account {
   display: grid;
   justify-items: start;
-  gap: 0.75rem;
+  gap: 1.25rem;
   margin-top: 2rem;
-}
-
-.muted {
-  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 </style>

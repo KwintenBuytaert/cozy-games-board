@@ -73,8 +73,13 @@ export default defineConfig(({ command, mode, isPreview }) => {
   return {
     // Relative paths, so the app works under /cozy-games-board/ on GitHub Pages.
     base: './',
-    // Firebase is most of the bundle. It is cached offline after the first visit.
-    build: { chunkSizeWarningLimit: 1000 },
+    build: {
+      // Firebase is most of the bundle. It is cached offline after the first visit.
+      chunkSizeWarningLimit: 1000,
+      // The first versions with light-dark(). For older ones the build would replace it with
+      // something that no longer follows `color-scheme` set from the page.
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5', 'ios17.5'],
+    },
     plugins: [vue(), offlineServiceWorker()],
   }
 })
