@@ -108,6 +108,10 @@ async function revoke(member: Member) {
       </section>
     </template>
   </LiveContent>
+  <div class="tools">
+    <a class="button quiet" href="#/beheer/herberekenen">{{ text.maintenance.title }}</a>
+    <a class="button quiet" href="#/beheer/samenvoegen">{{ text.merge.title }}</a>
+  </div>
 
   <LinkPlayerDialog ref="linkDialog" />
 
@@ -194,6 +198,12 @@ strong {
 
 .details {
   overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 @media (min-width: 48rem) {

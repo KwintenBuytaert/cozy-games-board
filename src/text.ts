@@ -125,6 +125,68 @@ export const text = {
     who: 'Wie is dit?',
     noFreePlayers: 'Alle spelers hebben al een account. Maak een nieuwe speler.',
   },
+  maintenance: {
+    title: 'Klassement nakijken',
+    intro:
+      'Klopt het klassement van een sessie nog met wat er gespeeld is? Hier kijk je dat na en herstel je het.',
+    noLogging: 'Zorg dat ondertussen niemand een spelletje logt of aanpast.',
+    count: (count: number) =>
+      count === 1 ? 'Er is 1 spelletje om na te lezen.' : `Er zijn ${count} spelletjes om na te lezen.`,
+    check: 'Nakijken',
+    checkAgain: 'Opnieuw nakijken',
+    checking: 'Nakijken…',
+    correct: 'Alles klopt.',
+    wrong: 'Dit klopt niet',
+    notInSession: 'Speelde mee, maar zit niet in de sessie.',
+    metrics: {
+      plays: 'Gespeeld',
+      wins: 'Gewonnen',
+      rankedPlays: 'Telt mee voor de plaats',
+      rankSum: 'Som van de plaatsen',
+      playedWith: 'Speelde met',
+      lostTo: 'Verloor van',
+      assistedBy: 'Won, met als laatste',
+    },
+    change: (what: string, stored: string, correct: string) =>
+      `${what}: ${stored}, moet ${correct} zijn`,
+    wrongResults: (count: number) =>
+      `Resultaat van ${count} ${count === 1 ? 'spelletje' : 'spelletjes'}`,
+    repair: 'Herstellen',
+    repairing: 'Herstellen…',
+    repairTitle: 'Klassement herstellen?',
+    repairText:
+      'De cijfers worden opnieuw berekend uit de gespeelde spellen. Die spellen zelf veranderen niet. Dit kan niet ongedaan gemaakt worden.',
+    repaired: 'Hersteld. Alles klopt nu.',
+    changed: 'Intussen is er iets gelogd of aangepast. Daarom is het herstellen gestopt. Kijk opnieuw na.',
+    readFailed: 'De gegevens konden niet geladen worden. Probeer het opnieuw.',
+  },
+  merge: {
+    title: 'Spelers samenvoegen',
+    intro:
+      'Staat iemand twee keer in de lijst? Dan maak je er hier één speler van, met alles wat onder beide namen gespeeld is.',
+    stay: 'Wie blijft?',
+    gone: 'Wie verdwijnt?',
+    choose: 'Speler kiezen',
+    account: (name: string) => `Account: ${name}`,
+    revokedAccount: (name: string) => `Account zonder toegang: ${name}`,
+    noAccount: 'Geen account',
+    counts: (sessions: number, plays: number) =>
+      `${sessions} ${sessions === 1 ? 'sessie' : 'sessies'}, ${plays} gespeeld`,
+    bothHaveAccess:
+      'Beide spelers hebben een account met toegang. Trek eerst bij één van de twee de toegang in, in Beheer.',
+    together: (count: number) =>
+      `Deze twee speelden samen, in ${count} ${count === 1 ? 'spelletje' : 'spelletjes'}. Het zijn dus twee verschillende mensen.`,
+    merge: 'Samenvoegen',
+    confirmTitle: (gone: string, stay: string) => `${gone} samenvoegen met ${stay}?`,
+    confirmText: (gone: string, stay: string, counts: string) =>
+      `Alles van ${gone} gaat naar ${stay}: ${counts}. Daarna bestaat ${gone} niet meer. Dit kan niet ongedaan gemaakt worden.`,
+    starting: 'Samenvoegen…',
+    progress: (session: number, count: number) =>
+      `Samenvoegen: sessie ${session} van ${count}. Laat deze pagina open.`,
+    merged: (gone: string, stay: string) => `${gone} is samengevoegd met ${stay}.`,
+    changed: 'Intussen is er iets gelogd of aangepast.',
+    stopped: 'Het samenvoegen is nog niet klaar. Kijk opnieuw na en voeg opnieuw samen om het af te maken.',
+  },
   players: {
     title: 'Spelers',
     new: 'Nieuwe speler',

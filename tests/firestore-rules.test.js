@@ -406,6 +406,48 @@ test('a participant can save, correct and delete a play with 12 players', async 
   assert.deepEqual([plays, playedWith.player0], [0, 0])
 })
 
+// As large as the groups in src/data/maintenance.ts.
+test('an admin can recalculate a session and merge two players', async () => {
+  const ids = Array.from({ length: 10 }, (_, index) => `player${index}`)
+  const plays = ids.slice(0, 5)
+  const batch = writeBatch(owner)
+  for (const id of ids) {
+    batch.set(doc(owner, 'sessions/s/participants', id), newParticipant('creator'))
+  }
+  for (const id of plays) batch.set(doc(owner, 'sessions/s/plays', id), newPlay('creator'))
+  await batch.commit()
+
+  await runTransaction(admin, async (transaction) => {
+    const stored = await Promise.all(
+      ids.map((id) => transaction.get(doc(admin, 'sessions/s/participants', id))),
+    )
+    for (const participant of stored) {
+      const correct = { plays: 2, playedWith: { pip: 2 }, lostTo: { pip: 2 } }
+      transaction.set(participant.ref, { ...participant.data(), ...correct })
+    }
+  })
+  await runTransaction(admin, async (transaction) => {
+    const playerIds = ['pip', 'olga']
+    const { sides } = result(playerIds)
+    for (const id of plays) {
+      const play = doc(admin, 'sessions/s/plays', id)
+      transaction.update(play, { sides, playerIds, ...updated('admin') })
+    }
+  })
+
+  // The last step: Pip becomes Olga, who has no account with access then.
+  await updateDoc(member(owner, 'outsider'), { role: 'pending' })
+  await runTransaction(admin, async (transaction) => {
+    transaction.update(doc(admin, 'players/olga'), { thumbnail: picture() })
+    transaction.set(doc(admin, 'players/olga/picture/full'), { dataUrl: picture() })
+    transaction.delete(doc(admin, 'players/pip/picture/full'))
+    transaction.delete(doc(admin, 'players/pip'))
+    transaction.update(member(admin, 'outsider'), { playerId: deleteField() })
+    transaction.update(member(admin, 'player'), { playerId: 'olga' })
+  })
+  assert.equal((await getDoc(member(admin, 'player'))).data().playerId, 'olga')
+})
+
 test('new documents must have the right shape', async () => {
   const cases = [
     [

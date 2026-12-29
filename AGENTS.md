@@ -29,6 +29,10 @@ Searching on a game or player needs the indexes of `firestore.indexes.json` in t
 The leaderboard ranks the players of the current session, also for a single game: `src/leaderboard.ts`
 has the metrics and the sorting.
 The menu and the sign-in screen have an install button (`src/install.ts`).
+From Beheer, the admin can recalculate a session and merge two players who are the same person:
+`src/data/maintenance.ts` with the pure `src/maintenance.ts`. A merge takes many transactions; every step
+must stay safe to repeat, because running it again is how an interrupted one is finished. Something new that
+refers to a player ID must be added to the merge.
 
 ## Access
 
