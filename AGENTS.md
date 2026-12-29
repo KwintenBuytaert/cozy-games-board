@@ -43,6 +43,12 @@ Open decision, ask the owner: who may enter scores, and who may only view?
 - The repo is public. Commit no secrets, private email addresses or personal data.
 - If a check prints git config or logs, mask anything starting with `github_pat_` or `ghp_`.
 
+## Deleting files
+
+Ask the owner explicitly before deleting any file, and name the files. This holds even when the
+tools already allow deletion. Git's own temporary files in `.git` and build output in `dist/`
+are the only exceptions.
+
 ## Stack
 
 Vue 3 (`<script setup lang="ts">`), Vite and TypeScript. The owner chose Vue and doesn't want
