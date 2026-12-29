@@ -1,8 +1,9 @@
 import { collection, doc, type Transaction } from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
-import { compareNames } from '../format'
+import { compareNames, formatList } from '../format'
 import type { Picture } from '../picture'
+import { text } from '../text'
 import { liveList } from './live'
 import { addWithPicture, updateWithPicture } from './pictures'
 import { save } from './save'
@@ -24,6 +25,11 @@ export const players = liveList<Player>(
 
 export function playerById(id: string) {
   return players.items.find((player) => player.id === id)
+}
+
+/** "Ada, Pip en Noor" */
+export function namesOf(ids: string[]) {
+  return formatList(ids.map((id) => playerById(id)?.name ?? text.players.unknown))
 }
 
 /** The same check as in the rules: your own player, or any player as admin. */

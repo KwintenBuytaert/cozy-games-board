@@ -32,6 +32,8 @@ let askToLeave: () => Promise<boolean> = async () => true
 let held = false
 let openQuestion: (() => void) | undefined
 let confirmed = false
+let landing = '' // the address to open once goFrom() arrives at the earlier entry
+let afterStaying: (() => void) | undefined // a goFrom() that came while the question was open
 
 /** Call once, before mounting the app. */
 export function startRouter(routes: { name: string; path: string }[]) {
@@ -68,9 +70,35 @@ export function go(path: string, { replace = false } = {}) {
   if (!mustAsk(resolve(hash))) return open()
   held = true
   void askToLeave().then((leave) => {
-    held = false
+    answered(leave)
     if (leave) open()
   })
+}
+
+function answered(leave: boolean) {
+  held = false
+  if (!leave) afterStaying?.()
+  afterStaying = undefined
+}
+
+/** The number of this history entry, to replace it later with goFrom(). */
+export function historyEntry() {
+  return entry
+}
+
+/**
+ * Opens a page in place of an earlier history entry, so that back skips everything since then. Doesn't
+ * ask about unsaved changes.
+ */
+export function goFrom(earlier: number, path: string) {
+  if (landing) return
+  if (held) {
+    afterStaying = () => goFrom(earlier, path)
+    return
+  }
+  if (earlier >= entry) return go(path, { replace: true })
+  landing = `#${path}`
+  history.go(earlier - entry)
 }
 
 /**
@@ -130,6 +158,15 @@ function onPopState() {
   }
   const steps = history.state.entry - entry
 
+  if (landing) {
+    const hash = landing
+    landing = ''
+    entry += steps
+    history.replaceState({ entry }, '', hash)
+    show(resolve(hash))
+    return
+  }
+
   if (held) {
     if (steps) history.go(-steps)
     else openQuestion?.()
@@ -143,7 +180,7 @@ function onPopState() {
     openQuestion = () => {
       openQuestion = undefined
       void askToLeave().then((leave) => {
-        held = false
+        answered(leave)
         confirmed = leave
         if (leave) history.go(steps)
       })

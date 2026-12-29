@@ -2,6 +2,7 @@ const LANGUAGE = 'nl-BE'
 
 const dateTime = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'medium', timeStyle: 'short' })
 const longDate = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'long' })
+const list = new Intl.ListFormat(LANGUAGE, { type: 'conjunction' })
 const names = new Intl.Collator(LANGUAGE, { sensitivity: 'base', numeric: true })
 
 // As a local date: new Date('2027-01-01') would be midnight in UTC.
@@ -22,6 +23,11 @@ export function formatDate(date: string) {
 /** Takes two times 'YYYY-MM-DD', and leaves out what they share: "1–5 januari 2027". */
 export function formatPeriod(start: string, end: string) {
   return longDate.formatRange(parseDate(start), parseDate(end))
+}
+
+/** "Ada, Pip en Noor" */
+export function formatList(items: string[]) {
+  return list.format(items)
 }
 
 /** Always shows the given number of decimals. */

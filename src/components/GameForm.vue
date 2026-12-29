@@ -22,7 +22,7 @@ const props = defineProps<{
   game?: Game // leave out for a new one
   submit?: string // the text on the button
 }>()
-const emit = defineEmits<{ saved: [id: string, name: string] }>()
+const emit = defineEmits<{ saved: [id: string, name: string, fields: GameFields] }>()
 
 const SCORINGS: Scoring[] = ['order', 'highest', 'lowest']
 const MODES: Mode[] = ['solo', 'teams', 'coop']
@@ -100,7 +100,7 @@ async function submitForm() {
     if (props.game) await updateGame(id, input)
     else await createGame(input, id)
     saved.value = true
-    emit('saved', id, input.name)
+    emit('saved', id, input.name, values)
   } catch (reason) {
     error.value = errorMessage(reason)
   } finally {

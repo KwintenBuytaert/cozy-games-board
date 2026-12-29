@@ -49,9 +49,10 @@ export function emptyMetrics(): Metrics {
 /**
  * Sorts the sides and gives them positions. With 'order', the array already is the result, winner
  * first. With points, ties keep the order they were entered in, and sides without a score go last.
- * Not for cooperative plays: there the position says whether they won.
+ * Not for cooperative plays: there the position says whether they won. Anything else that is in a
+ * side stays there.
  */
-export function rankSides(sides: UnrankedSide[], scoring: Scoring): Side[] {
+export function rankSides<T extends UnrankedSide>(sides: T[], scoring: Scoring): (T & Side)[] {
   if (scoring === 'order') return sides.map((side, index) => ({ ...side, position: index + 1 }))
 
   const sorted = [...sides].sort((a, b) => {

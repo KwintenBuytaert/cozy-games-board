@@ -3,13 +3,23 @@ import { text } from '../text'
 
 defineProps<{
   title: string
-  back?: string // the path of the page to go back to
+  back?: string | (() => void) // the path of the page to go back to, or what to do instead
 }>()
 </script>
 
 <template>
   <header>
-    <a v-if="back" class="back" :href="`#${back}`"><span aria-hidden="true">‹ </span>{{ text.common.back }}</a>
+    <div v-if="back" class="top">
+      <component
+        :is="typeof back === 'string' ? 'a' : 'button'"
+        class="back"
+        :href="typeof back === 'string' ? `#${back}` : undefined"
+        :type="typeof back === 'string' ? undefined : 'button'"
+        @click="typeof back === 'function' && back()"
+        ><span aria-hidden="true">‹ </span>{{ text.common.back }}</component
+      >
+      <slot name="progress" />
+    </div>
     <div class="title">
       <!-- AppShell moves the focus here on each new page. -->
       <h1 tabindex="-1">{{ title }}</h1>
@@ -19,11 +29,21 @@ defineProps<{
 </template>
 
 <style scoped>
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  padding: 0;
   gap: 0.25rem;
+  background: transparent;
+  color: var(--accent);
   font-weight: 600;
   text-decoration: none;
 }
