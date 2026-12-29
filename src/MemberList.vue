@@ -5,6 +5,7 @@ import Avatar from './components/Avatar.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import LinkPlayerDialog from './components/LinkPlayerDialog.vue'
 import LiveContent from './components/LiveContent.vue'
+import ModalDialog from './components/ModalDialog.vue'
 import PageHeader from './components/PageHeader.vue'
 import { isTaken, linkPlayer, members, revokeAccess, waitingMembers } from './data/members'
 import { playerById } from './data/players'
@@ -48,7 +49,7 @@ async function approve(member: Member) {
 
 function showMore(member: Member) {
   selected.value = member
-  moreDialog.value!.showModal()
+  moreDialog.value!.open()
 }
 
 async function revoke(member: Member) {
@@ -123,10 +124,9 @@ async function change(work: () => Promise<unknown>, success: string) {
 
   <LinkPlayerDialog ref="linkDialog" />
 
-  <dialog ref="moreDialog" aria-labelledby="more-title" @click.self="moreDialog?.close()">
-    <div v-if="selected" class="sheet">
-      <div>
-        <h2 id="more-title">{{ nameOf(selected) }}</h2>
+  <ModalDialog ref="moreDialog" :title="nameOf(selected)">
+    <template v-if="selected">
+      <div class="details">
         <p class="small">{{ selected.email }}</p>
         <p v-if="playerOf(selected)" class="small">
           {{ text.admin.player(playerOf(selected)!.name) }}
@@ -136,9 +136,8 @@ async function change(work: () => Promise<unknown>, success: string) {
         {{ text.admin.profile }}
       </a>
       <button class="quiet error" @click="revoke(selected)">{{ text.admin.revoke }}</button>
-      <button class="quiet" @click="moreDialog?.close()">{{ text.common.close }}</button>
-    </div>
-  </dialog>
+    </template>
+  </ModalDialog>
 
   <ConfirmDialog
     ref="againDialog"
@@ -212,19 +211,11 @@ strong {
   padding: 0;
 }
 
-.sheet {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
+.details {
   overflow-wrap: anywhere;
 }
 
-.sheet h2 {
-  color: var(--text);
-  font-size: 1.25rem;
-}
-
-.sheet .error {
+button.error {
   color: var(--error);
 }
 

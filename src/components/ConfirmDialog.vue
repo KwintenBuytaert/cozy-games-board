@@ -53,11 +53,6 @@ form {
   padding: 1.25rem;
 }
 
-h2 {
-  color: var(--text);
-  font-size: 1.25rem;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
