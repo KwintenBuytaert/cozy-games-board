@@ -4,7 +4,7 @@ import GameForm from '../components/GameForm.vue'
 import LiveContent from '../components/LiveContent.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { gameById, games } from '../data/games'
-import { beforeLeave, go, route } from '../router'
+import { beforeLeave, goBack, route } from '../router'
 import { text } from '../text'
 import { showToast } from '../toast'
 
@@ -17,7 +17,7 @@ beforeLeave(() => !!form.value?.dirty)
 
 function done() {
   showToast(text.common.saved)
-  go(detail, { replace: true })
+  goBack(detail)
 }
 </script>
 
@@ -26,7 +26,7 @@ function done() {
   <LiveContent :list="games">
     <GameForm v-if="game" ref="form" :game @saved="done">
       <template #actions>
-        <a class="button quiet" :href="`#${detail}`">{{ text.common.cancel }}</a>
+        <button type="button" class="quiet" @click="goBack(detail)">{{ text.common.cancel }}</button>
       </template>
     </GameForm>
     <p v-else>{{ text.games.notFound }}</p>

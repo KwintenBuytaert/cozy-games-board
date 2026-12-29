@@ -4,7 +4,7 @@ import LiveContent from '../components/LiveContent.vue'
 import PageHeader from '../components/PageHeader.vue'
 import PlayerForm from '../components/PlayerForm.vue'
 import { mayEditPlayer, playerById, players } from '../data/players'
-import { beforeLeave, go, route } from '../router'
+import { beforeLeave, go, goBack, route } from '../router'
 import { text } from '../text'
 import { showToast } from '../toast'
 
@@ -22,7 +22,7 @@ onMounted(() => {
 
 function done() {
   showToast(text.common.saved)
-  go(profile, { replace: true })
+  goBack(profile)
 }
 </script>
 

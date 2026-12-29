@@ -9,6 +9,7 @@ import {
 } from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
+import { DOCUMENTS_AT_ONCE, inGroups } from '../groups'
 import { emptyMetrics } from '../scoring'
 import { newestFirst, pickSession, toDateText } from '../sessions'
 import { text } from '../text'
@@ -174,23 +175,25 @@ export function newSessionId() {
   return doc(collection(db, 'sessions')).id
 }
 
-/** Also makes it the current session. */
+/**
+ * Also makes it the current session. The players come after it, in groups. If that stops halfway, doing
+ * it again with the same ID adds the rest.
+ */
 export async function createSession(
   { playerIds, ...input }: SessionInput & { playerIds: string[] },
   id = newSessionId(),
 ) {
   await save(async (transaction) => {
     const session = doc(db, 'sessions', id)
-    // An earlier attempt arrived, but its answer got lost.
-    if ((await transaction.get(session)).exists()) return
+    // An earlier attempt got this far. The form can have changed since then.
+    if ((await transaction.get(session)).exists()) return transaction.update(session, input)
     transaction.set(session, {
       ...input,
       createdBy: account.uid,
       createdAt: serverTimestamp(),
     })
-    // The rules refuse reading participants before the session exists, and there can't be any.
-    for (const playerId of playerIds) addParticipant(transaction, participantDoc(id, playerId))
   })
+  await addParticipants(id, playerIds)
   createdId = id
   chooseSession(id)
   return id
@@ -202,16 +205,21 @@ export function updateSession(id: string, { name, startDate, endDate }: SessionI
   })
 }
 
-/** Leaves people who are already in it alone: their document holds their metrics. */
-export function addParticipants(sessionId: string, playerIds: string[]) {
-  return save(async (transaction) => {
-    const stored = await Promise.all(
-      playerIds.map((playerId) => transaction.get(participantDoc(sessionId, playerId))),
-    )
-    for (const participant of stored) {
-      if (!participant.exists()) addParticipant(transaction, participant.ref)
-    }
-  })
+/**
+ * Leaves people who are already in it alone: their document holds their metrics. So if this stops after
+ * a few groups, doing it again adds the rest.
+ */
+export async function addParticipants(sessionId: string, playerIds: string[]) {
+  for (const group of inGroups(playerIds, DOCUMENTS_AT_ONCE)) {
+    await save(async (transaction) => {
+      const stored = await Promise.all(
+        group.map((playerId) => transaction.get(participantDoc(sessionId, playerId))),
+      )
+      for (const participant of stored) {
+        if (!participant.exists()) addParticipant(transaction, participant.ref)
+      }
+    })
+  }
 }
 
 /** Only for someone without plays. */

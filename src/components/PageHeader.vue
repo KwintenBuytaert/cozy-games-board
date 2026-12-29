@@ -1,23 +1,19 @@
 <script setup lang="ts">
+import { goBack } from '../router'
 import { text } from '../text'
 
 defineProps<{
   title: string
-  back?: string | (() => void) // the path of the page to go back to, or what to do instead
+  back?: string // shows "Terug", which opens this path if there is no previous page in the app
 }>()
 </script>
 
 <template>
   <header>
     <div v-if="back" class="top">
-      <component
-        :is="typeof back === 'string' ? 'a' : 'button'"
-        class="back"
-        :href="typeof back === 'string' ? `#${back}` : undefined"
-        :type="typeof back === 'string' ? undefined : 'button'"
-        @click="typeof back === 'function' && back()"
-        ><span aria-hidden="true">‹ </span>{{ text.common.back }}</component
-      >
+      <button type="button" class="back" @click="goBack(back)">
+        <span aria-hidden="true">‹ </span>{{ text.common.back }}
+      </button>
       <slot name="progress" />
     </div>
     <div class="title">
@@ -61,7 +57,6 @@ header > :first-child {
   background: transparent;
   color: var(--accent);
   font-weight: 600;
-  text-decoration: none;
 }
 
 .title {

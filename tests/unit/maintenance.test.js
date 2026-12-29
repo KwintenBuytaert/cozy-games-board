@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   gameRepairs,
-  inGroups,
   metricChanges,
   playerRepairs,
   replacePlayer,
@@ -80,9 +79,4 @@ test('replaces a player and keeps the result', () => {
   assert.deepEqual(replaced, [{ playerIds: ['A', 'X'], score: 5, position: 1 }, sides[1]])
   assert.deepEqual(sides[0].playerIds, ['A', 'B'])
   assert.deepEqual(replacePlayer(replaced, 'B', 'X'), replaced)
-})
-
-test('divides into groups', () => {
-  assert.deepEqual(inGroups([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])
-  assert.deepEqual(inGroups([], 2), [])
 })

@@ -72,10 +72,6 @@ function next() {
   // Back from the next step skips the form for a new game.
   go(wizardPath(nextStep(draft!, step)), { replace: name !== step })
 }
-
-function back() {
-  history.back()
-}
 </script>
 
 <template>
@@ -86,7 +82,7 @@ function back() {
       <div class="step"><LeaderboardStep :player-ids="playerIds!" /></div>
     </template>
     <template v-else>
-      <PageHeader :title="text.wizard.titles[name]" :back>
+      <PageHeader :title="text.wizard.titles[name]" back="/">
         <template #progress>
           <span class="progress small">
             {{ text.wizard.progress(number, STEPS.length) }}

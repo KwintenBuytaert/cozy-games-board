@@ -5,17 +5,20 @@ import {
   getCountFromServer,
   getDocFromServer,
   getDocsFromServer,
+  limit,
   query,
   serverTimestamp,
+  startAfter,
   where,
   type DocumentData,
   type Query,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
+import { DOCUMENTS_AT_ONCE, inGroups } from '../groups'
 import {
   gameRepairs,
-  inGroups,
   playerRepairs,
   replacePlayer,
   sameData,
@@ -31,10 +34,7 @@ import { online, save, SaveError } from './save'
 import { addParticipants, removeParticipant } from './sessions'
 import type { GameResults, Participant, Play } from './types'
 
-// How many documents to write in one transaction. The rules may evaluate 1,000 expressions in each, and
-// those for a play are the longest.
-const PLAYS_AT_ONCE = 5
-const DOCUMENTS_AT_ONCE = 10
+const READ_AT_ONCE = 100
 
 export interface Comparison {
   sessionId: string
@@ -93,7 +93,7 @@ export async function repairSession(comparison: Comparison): Promise<boolean> {
   const missing = players.filter((player) => player.missing).map(({ playerId }) => playerId)
   if (missing.length) {
     // The rules only let people start at zero.
-    for (const group of inGroups(missing, DOCUMENTS_AT_ONCE)) await addParticipants(sessionId, group)
+    await addParticipants(sessionId, missing)
     return repairSession(await compareSession(sessionId))
   }
 
@@ -176,7 +176,7 @@ export async function mergePlayers(
 
   async function mergeInSession({ sessionId, plays }: Presence) {
     await addParticipants(sessionId, [stayId])
-    for (const group of inGroups(plays, PLAYS_AT_ONCE)) {
+    for (const group of inGroups(plays, DOCUMENTS_AT_ONCE)) {
       await replaceInPlays(sessionId, group.map(({ id }) => id))
     }
     if (!(await repairSession(await compareSession(sessionId)))) {
@@ -232,7 +232,16 @@ function read<T>(work: () => Promise<T>) {
   return online(work, text.maintenance.readFailed)
 }
 
-/** From the server: with an outdated copy from this device, a repair would do damage. */
+/**
+ * Reads everything, in parts, so that a long session doesn't have to arrive in one answer. From the
+ * server: with an outdated copy from this device, a repair would do damage.
+ */
 async function readAll(source: Query) {
-  return (await getDocsFromServer(source)).docs
+  const all: QueryDocumentSnapshot[] = []
+  for (;;) {
+    const next = all.length ? [startAfter(all.at(-1))] : []
+    const { docs } = await getDocsFromServer(query(source, ...next, limit(READ_AT_ONCE)))
+    all.push(...docs)
+    if (docs.length < READ_AT_ONCE) return all
+  }
 }
