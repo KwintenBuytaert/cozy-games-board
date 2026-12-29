@@ -7,7 +7,7 @@ import LinkPlayerDialog from './components/LinkPlayerDialog.vue'
 import LiveContent from './components/LiveContent.vue'
 import ModalDialog from './components/ModalDialog.vue'
 import PageHeader from './components/PageHeader.vue'
-import { isTaken, linkPlayer, members, revokeAccess, waitingMembers } from './data/members'
+import { members, revokeAccess, waitingMembers } from './data/members'
 import { playerById } from './data/players'
 import { errorMessage } from './data/save'
 import type { Member } from './data/types'
@@ -17,7 +17,6 @@ import { showToast } from './toast'
 
 const linkDialog = useTemplateRef('linkDialog')
 const moreDialog = useTemplateRef('moreDialog')
-const againDialog = useTemplateRef('againDialog')
 const revokeDialog = useTemplateRef('revokeDialog')
 
 const selected = ref<Member>() // the account that the open dialog is about
@@ -36,17 +35,6 @@ watch(() => members.loading, restoreScroll, { flush: 'post' })
 const nameOf = (member?: Member) => member?.name || member?.email || ''
 const playerOf = (member?: Member) => playerById(member?.playerId ?? '')
 
-async function approve(member: Member) {
-  const player = playerOf(member)
-  if (!player || isTaken(player.id, member.id)) return linkDialog.value!.open(member)
-
-  // Had access before, and still has a player.
-  selected.value = member
-  if (await againDialog.value!.ask()) {
-    await change(() => linkPlayer(member, player.id), text.admin.approved(nameOf(member)))
-  }
-}
-
 function showMore(member: Member) {
   selected.value = member
   moreDialog.value!.open()
@@ -54,15 +42,10 @@ function showMore(member: Member) {
 
 async function revoke(member: Member) {
   moreDialog.value!.close()
-  if (await revokeDialog.value!.ask()) {
-    await change(() => revokeAccess(member), text.admin.revoked(nameOf(member)))
-  }
-}
-
-async function change(work: () => Promise<unknown>, success: string) {
+  if (!(await revokeDialog.value!.ask())) return
   try {
-    await work()
-    showToast(success)
+    await revokeAccess(member)
+    showToast(text.admin.revoked(nameOf(member)))
   } catch (error) {
     showToast(errorMessage(error))
   }
@@ -99,7 +82,7 @@ async function change(work: () => Promise<unknown>, success: string) {
               </span>
               <span class="small email">{{ member.email }}</span>
             </div>
-            <button v-if="group.waiting" class="compact" @click="approve(member)">
+            <button v-if="group.waiting" class="compact" @click="linkDialog!.open(member)">
               {{ text.admin.approve }}
             </button>
             <button v-else-if="!member.playerId" class="compact" @click="linkDialog!.open(member)">
@@ -139,12 +122,6 @@ async function change(work: () => Promise<unknown>, success: string) {
     </template>
   </ModalDialog>
 
-  <ConfirmDialog
-    ref="againDialog"
-    :title="text.admin.approveAgain(nameOf(selected))"
-    :text="text.admin.approveAgainText(playerOf(selected)?.name ?? '')"
-    :confirm="text.admin.approve"
-  />
   <ConfirmDialog
     ref="revokeDialog"
     :title="text.admin.revokeTitle(nameOf(selected))"

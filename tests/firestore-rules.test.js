@@ -206,6 +206,14 @@ test('an admin can list, approve, link and remove access', async () => {
   await updateDoc(member(admin, 'player'), { playerId: deleteField() })
 })
 
+test('an admin can approve a revoked account with the same or another player', async () => {
+  const account = member(admin, 'revoked')
+  await updateDoc(account, { role: 'player', playerId: 'rik' })
+  await updateDoc(account, { role: 'pending' })
+  await updateDoc(account, { role: 'player', playerId: 'pip' })
+  assert.equal((await getDoc(account)).data().playerId, 'pip')
+})
+
 test('an admin can approve someone as a new player in one transaction', async () => {
   await runTransaction(admin, async (transaction) => {
     transaction.set(doc(admin, 'players/wes'), newPlayer('admin'))

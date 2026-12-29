@@ -44,7 +44,7 @@ export function linkPlayer(member: Member, playerId: string, newPlayer?: PlayerI
   })
 }
 
-/** Keeps the player, so approving this account again only has to confirm it. */
+/** Keeps the player, as a suggestion for when this account is approved again. */
 export function revokeAccess(member: Member) {
   return save(async (transaction) => {
     transaction.update(doc(db, 'members', member.id), { role: 'pending' })

@@ -3,7 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { isTaken, linkPlayer } from '../data/members'
 import { playerById, players, type PlayerInput } from '../data/players'
 import { errorMessage } from '../data/save'
-import type { Member } from '../data/types'
+import type { Member, Player } from '../data/types'
 import { matchesSearch, similarity } from '../search'
 import { text } from '../text'
 import { showToast } from '../toast'
@@ -24,12 +24,12 @@ const error = ref('')
 const name = computed(() => member.value?.name || member.value?.email || '')
 const chosen = computed(() => playerById(chosenId.value))
 
-// Similar names first. Sorting keeps the order by name for the rest.
+// The player from before access was revoked comes first, then similar names. Sorting keeps the order
+// by name for the rest.
 const free = computed(() => {
-  const { id, name } = member.value!
-  return players.items
-    .filter((player) => !isTaken(player.id, id))
-    .sort((a, b) => similarity(b.name, name) - similarity(a.name, name))
+  const { id, name, playerId } = member.value!
+  const rank = (player: Player) => (player.id === playerId ? Infinity : similarity(player.name, name))
+  return players.items.filter((player) => !isTaken(player.id, id)).sort((a, b) => rank(b) - rank(a))
 })
 const found = computed(() => free.value.filter(({ name }) => matchesSearch(name, query.value)))
 
@@ -43,7 +43,8 @@ const submitText = computed(() => {
 async function open(who: Member) {
   member.value = who
   mode.value = 'existing'
-  query.value = chosenId.value = error.value = ''
+  query.value = error.value = ''
+  chosenId.value = who.playerId && !isTaken(who.playerId, who.id) ? who.playerId : ''
   await nextTick()
   dialog.value!.open()
 }
