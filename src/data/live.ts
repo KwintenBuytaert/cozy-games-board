@@ -1,5 +1,11 @@
 import { shallowReactive, watch } from 'vue'
-import { collection, onSnapshot } from 'firebase/firestore'
+import {
+  collection,
+  doc,
+  onSnapshot,
+  type DocumentSnapshot,
+  type FirestoreError,
+} from 'firebase/firestore'
 import { account } from '../account'
 import { db } from '../firebase'
 
@@ -20,6 +26,43 @@ export function liveList<T extends { id: string }>(
   active: () => boolean,
   order: (a: T, b: T) => number = () => 0, // the order of Firestore: by ID
 ): LiveList<T> {
+  return follow<T>(path, active, (currentPath, show, fail) =>
+    onSnapshot(
+      collection(db, currentPath),
+      (snapshot) => show(snapshot.docs.map(toItem<T>).sort(order)),
+      fail,
+    ),
+  )
+}
+
+/** The same for a single document, as a list of one. The list is empty if it doesn't exist. */
+export function liveDocument<T extends { id: string }>(
+  path: string | (() => string),
+  active: () => boolean,
+): LiveList<T> {
+  return follow<T>(path, active, (currentPath, show, fail) =>
+    onSnapshot(
+      doc(db, currentPath),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        // "Not there" from the copy on this device can be outdated, so wait for the server.
+        if (!snapshot.exists() && snapshot.metadata.fromCache && navigator.onLine) return
+        show(snapshot.exists() ? [toItem<T>(snapshot)] : [])
+      },
+      fail,
+    ),
+  )
+}
+
+function follow<T>(
+  path: string | (() => string),
+  active: () => boolean,
+  listen: (
+    path: string,
+    show: (items: T[]) => void,
+    fail: (error: FirestoreError) => void,
+  ) => () => void,
+) {
   const list = shallowReactive<LiveList<T>>({ items: [], loading: true, failed: false })
 
   watch(
@@ -27,12 +70,10 @@ export function liveList<T extends { id: string }>(
     ([uid, currentPath], _, onCleanup) => {
       Object.assign(list, { items: [], loading: true, failed: false })
       if (!uid) return
-      const stop = onSnapshot(
-        collection(db, currentPath),
-        (snapshot) => {
-          list.items = snapshot.docs
-            .map((entry) => ({ ...entry.data(), id: entry.id }) as T)
-            .sort(order)
+      const stop = listen(
+        currentPath,
+        (items) => {
+          list.items = items
           list.loading = false
         },
         (error) => {
@@ -47,4 +88,8 @@ export function liveList<T extends { id: string }>(
   )
 
   return list
+}
+
+function toItem<T>(snapshot: DocumentSnapshot) {
+  return { ...snapshot.data(), id: snapshot.id } as T
 }
