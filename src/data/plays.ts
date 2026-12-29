@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import {
   collection,
   deleteField,
@@ -10,8 +11,16 @@ import { account } from '../account'
 import { db } from '../firebase'
 import { contentOf, sameContent, type PlayContent } from '../plays'
 import { difference, type Metrics } from '../scoring'
+import { liveDocument } from './live'
 import { save } from './save'
+import { inSession } from './sessions'
 import type { Play } from './types'
+
+/**
+ * Goes up whenever plays may have changed from this device. Lists of plays aren't live: they load
+ * again when this changes. Raise it after any other way of writing plays.
+ */
+export const playChanges = ref(0)
 
 /** `openedAt` is the `updatedAt` that the play had when it was opened. */
 export type PlayAction =
@@ -29,6 +38,14 @@ export type PlayOutcome =
 /** Make the ID before saving, so that trying again never counts a play twice. */
 export function newPlayId(sessionId: string) {
   return doc(collection(db, `sessions/${sessionId}/plays`)).id
+}
+
+/** Follows one play, as long as you are in its session. The list is empty if it doesn't exist. */
+export function followPlay(sessionId: () => string, playId: string) {
+  return liveDocument<Play>(
+    () => `sessions/${sessionId()}/plays/${playId}`,
+    () => !!inSession(sessionId()),
+  )
 }
 
 /**
@@ -85,7 +102,8 @@ export function savePlay(sessionId: string, playId: string, action: PlayAction) 
       transaction.set(doc(session, 'participants', playerId), increments(change), { merge: true })
     }
     return { status: 'saved' }
-  })
+    // Also after an error or 'changed': the write may have arrived, or a list is outdated.
+  }).finally(() => playChanges.value++)
 }
 
 /** Turns the change into additions, without the zeros, so plays saved at the same time all count. */

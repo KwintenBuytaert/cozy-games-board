@@ -14,6 +14,7 @@ import NewPlayerPage from './pages/NewPlayerPage.vue'
 import NewSessionPage from './pages/NewSessionPage.vue'
 import PlayerPage from './pages/PlayerPage.vue'
 import PlayersPage from './pages/PlayersPage.vue'
+import PlayPage from './pages/PlayPage.vue'
 import SessionPage from './pages/SessionPage.vue'
 import SessionsPage from './pages/SessionsPage.vue'
 import StartPage from './pages/StartPage.vue'
@@ -33,6 +34,7 @@ export interface PageRoute {
 export const routes: PageRoute[] = [
   { name: 'start', path: '/', component: StartPage },
   { name: 'log-play', path: '/nieuw/:step', component: LogPlayPage, under: '/' },
+  { name: 'play', path: '/partij/:id', component: PlayPage, under: '/' },
   { name: 'leaderboard', path: '/klassement', component: LeaderboardPage },
   { name: 'players', path: '/spelers', component: PlayersPage },
   { name: 'new-player', path: '/spelers/nieuw', component: NewPlayerPage },

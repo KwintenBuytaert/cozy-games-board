@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import DetailList from '../components/DetailList.vue'
 import LargePicture from '../components/LargePicture.vue'
 import LiveContent from '../components/LiveContent.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -32,12 +33,7 @@ const details = computed(() => {
   <LiveContent :list="games">
     <div v-if="game" class="columns">
       <LargePicture kind="game" :id :name="game.name" :thumbnail="game.thumbnail" />
-      <dl>
-        <div v-for="{ label, value } in details" :key="label">
-          <dt class="muted">{{ label }}</dt>
-          <dd>{{ value }}</dd>
-        </div>
-      </dl>
+      <DetailList :details />
     </div>
     <p v-else>{{ text.games.notFound }}</p>
   </LiveContent>
@@ -47,22 +43,6 @@ const details = computed(() => {
 .columns {
   display: grid;
   gap: 1.25rem;
-}
-
-dl {
-  margin: 0;
-}
-
-dl > div {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.625rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-dd {
-  margin: 0;
 }
 
 @media (min-width: 48rem) {

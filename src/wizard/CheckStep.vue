@@ -2,17 +2,17 @@
 import { computed, ref, useId } from 'vue'
 import { account } from '../account'
 import Avatar from '../components/Avatar.vue'
-import PlaceLabel from '../components/PlaceLabel.vue'
-import SideLabel from '../components/SideLabel.vue'
+import ResultList from '../components/ResultList.vue'
 import { gameById } from '../data/games'
 import { namesOf } from '../data/players'
 import { savePlay } from '../data/plays'
 import { errorMessage } from '../data/save'
 import { sessionById } from '../data/sessions'
 import type { Play } from '../data/types'
-import { formatScore, parseDateTime, toDateTimeText } from '../plays'
+import { parseDateTime, playPath, toDateTimeText } from '../plays'
 import { text } from '../text'
 import CheckRow from './CheckRow.vue'
+import { leaveWizard } from './draft'
 import StepFooter from './StepFooter.vue'
 import { contentOfDraft, problemOf, type Draft } from './steps'
 
@@ -28,12 +28,21 @@ const { mode, sides } = contentOfDraft(props.draft)
 const saving = ref(false)
 const alreadySaved = ref(false)
 const error = ref('')
+// Someone else changed or deleted the play. Saving is over, so the button goes there instead.
+const wayOut = ref<{ label: string; path: string }>()
+
+const label = computed(
+  () =>
+    wayOut.value?.label ??
+    (props.draft.openedAt ? text.wizard.saveChanges : text.common.save),
+)
 
 function setTime(event: Event) {
   props.draft.playedAt = parseDateTime((event.target as HTMLInputElement).value)
 }
 
 async function save() {
+  if (wayOut.value) return leaveWizard(wayOut.value.path)
   const { sessionId, playId, openedAt } = props.draft
   const play = contentOfDraft(props.draft)
   saving.value = true
@@ -46,8 +55,10 @@ async function save() {
       openedAt ? { type: 'update', play, openedAt } : { type: 'create', play },
     )
     if (outcome.status === 'saved') return emit('next') // stays busy until this page is gone
-    if (outcome.status === 'deleted') error.value = text.wizard.deleted
-    else explainStored(outcome.stored)
+    if (outcome.status === 'deleted') {
+      error.value = text.wizard.deleted
+      wayOut.value = { label: text.history.toList, path: '/' }
+    } else explainStored(outcome.stored)
   } catch (reason) {
     error.value = errorMessage(reason)
   }
@@ -61,6 +72,8 @@ function explainStored(stored: Play) {
     alreadySaved.value = true
   } else {
     error.value = text.wizard.changedByOther
+    const { sessionId, playId } = props.draft
+    wayOut.value = { label: text.history.showLatest, path: playPath(sessionId, playId) }
   }
 }
 </script>
@@ -84,13 +97,7 @@ function explainStored(stored: Play) {
         {{ draft.won ? text.plays.won : text.plays.lost }}
       </template>
       <template v-else #below>
-        <ol class="sides">
-          <li v-for="side in sides" :key="side.playerIds.join()">
-            <PlaceLabel :place="side.position" />
-            <SideLabel :player-ids="side.playerIds" />
-            <span v-if="side.score !== null" class="score">{{ formatScore(side.score) }}</span>
-          </li>
-        </ol>
+        <ResultList :sides />
       </template>
     </CheckRow>
     <CheckRow :label="text.wizard.session">{{ sessionById(draft.sessionId)?.name }}</CheckRow>
@@ -106,7 +113,7 @@ function explainStored(stored: Play) {
     </CheckRow>
   </ul>
   <StepFooter
-    :label="draft.openedAt ? text.wizard.saveChanges : text.common.save"
+    :label
     :hint="
       problem === 'no-time'
         ? text.wizard.timeMissing
@@ -115,7 +122,7 @@ function explainStored(stored: Play) {
           : undefined
     "
     :error
-    :blocked="!!problem"
+    :blocked="!!problem && !wayOut"
     :busy="saving"
     @next="save"
   />
@@ -126,25 +133,6 @@ function explainStored(stored: Play) {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-}
-
-.sides {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sides li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-}
-
-.score {
-  flex: none;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Without this, iPhones make it wider than the screen. */

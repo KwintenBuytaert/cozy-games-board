@@ -61,9 +61,13 @@ export interface GameResult extends PlayResult {
   playedAt: Timestamp
 }
 
-export interface Play extends GameResult {
+/** What a list of plays shows. `playsOf()` makes these from `GameResults`. */
+export interface PlaySummary extends GameResult {
   id: string
   gameId: string
+}
+
+export interface Play extends PlaySummary {
   playerIds: string[] // everyone in `sides`, for searching
   createdBy: string
   createdAt: Timestamp

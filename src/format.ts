@@ -2,6 +2,9 @@ const LANGUAGE = 'nl-BE'
 
 const dateTime = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'medium', timeStyle: 'short' })
 const longDate = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'long' })
+const shortDate = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'medium' })
+const fullDate = new Intl.DateTimeFormat(LANGUAGE, { dateStyle: 'full' })
+const time = new Intl.DateTimeFormat(LANGUAGE, { timeStyle: 'short' })
 const list = new Intl.ListFormat(LANGUAGE, { type: 'conjunction' })
 const names = new Intl.Collator(LANGUAGE, { sensitivity: 'base', numeric: true })
 
@@ -15,9 +18,28 @@ export function formatDateTime(date: Date) {
   return dateTime.format(date)
 }
 
+/** Leaves out what they share: "28 dec 2026, 18:00–19:00". */
+export function formatDateTimeRange(start: Date, end: Date) {
+  return dateTime.formatRange(start, end)
+}
+
+/** "28 dec 2026" */
+export function formatShortDate(date: Date) {
+  return shortDate.format(date)
+}
+
+export function formatTime(date: Date) {
+  return time.format(date)
+}
+
 /** Takes 'YYYY-MM-DD'. */
 export function formatDate(date: string) {
   return longDate.format(parseDate(date))
+}
+
+/** Takes 'YYYY-MM-DD', and adds the day of the week. */
+export function formatDay(date: string) {
+  return fullDate.format(parseDate(date))
 }
 
 /** Takes two times 'YYYY-MM-DD', and leaves out what they share: "1–5 januari 2027". */

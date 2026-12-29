@@ -22,8 +22,10 @@ can be created and edited, with players added and removed, and `src/data/session
 is current (`currentSession`, `participants`). Everyone in a session can log a play with the wizard
 in `src/wizard/`: `openWizard()` starts it, `steps.ts` holds its rules without Vue or Firebase, and
 `savePlay()` in `src/data/plays.ts` saves the play together with the metrics (`src/scoring.ts`).
-Plays can't be browsed, corrected or deleted in the app yet: the landing page is a temporary start
-page with the session switcher and a button to add a play.
+The landing page lists the plays of the current session, to search, sort by score, correct and delete:
+`PlayHistory.vue` combines the pure `src/play-history.ts` with `src/data/play-pages.ts`, which reads 20
+plays at a time. Those lists aren't live: raise `playChanges` after writing plays without `savePlay()`.
+Searching on a game or player needs the indexes of `firestore.indexes.json` in the Firebase console.
 The leaderboard ranks the players of the current session, also for a single game: `src/leaderboard.ts`
 has the metrics and the sorting.
 The menu and the sign-in screen have an install button (`src/install.ts`).
