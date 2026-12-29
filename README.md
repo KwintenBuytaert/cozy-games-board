@@ -19,8 +19,9 @@ npm run preview   # serve the build, including offline support
 ```
 
 Everything needs Node 22.18 or newer. `dev:local` and `test` download the Firebase emulator on
-first use, and also need Java 25 or newer. The test accounts are Ada (admin), Pip (player) and Wes (waiting);
-their data is gone when you stop. The emulator's own pages are at http://localhost:4000.
+first use, and also need Java 25 or newer. The test accounts are Ada (admin), Pip (player) and Wes (waiting),
+with players, games, two sessions and 60 plays (`scripts/seed-data.js`). Changes are gone when you
+stop. The emulator's own pages are at http://localhost:4000.
 
 `dev`, `build` and `preview` need the four `VITE_FIREBASE_*` values in `.env.local`.
 

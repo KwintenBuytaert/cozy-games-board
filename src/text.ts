@@ -48,6 +48,12 @@ export const text = {
     loadFailed: 'De accounts konden niet geladen worden.',
     changeFailed: (name: string) => `De toegang van ${name} kon niet gewijzigd worden.`,
   },
+  save: {
+    offline: 'Je bent offline. Verbind met internet en probeer opnieuw.',
+    unavailable: 'Geen verbinding met de server. Probeer het straks opnieuw.',
+    denied: 'Je hebt geen toegang om dit te bewaren.',
+    failed: 'Bewaren is niet gelukt. Probeer het opnieuw.',
+  },
   notFound: {
     title: 'Niet gevonden',
     text: 'Deze pagina bestaat niet of is niet voor jou beschikbaar.',

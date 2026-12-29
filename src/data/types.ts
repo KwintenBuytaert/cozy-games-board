@@ -1,0 +1,67 @@
+// What Firestore stores, plus the `id` of each document, which is added when it is read.
+// `firestore.rules` checks the same shapes.
+import type { Timestamp } from 'firebase/firestore'
+import type { Metrics, Mode, PlayResult, Scoring } from '../scoring.ts'
+
+export type { Metrics, Mode, Scoring, Side } from '../scoring.ts'
+
+/** Someone who plays, with or without an account. */
+export interface Player {
+  id: string
+  name: string
+  thumbnail: string // '' or a small JPEG data URL
+  createdBy: string // the uid of an account, not a player
+  createdAt: Timestamp
+}
+
+export interface Game {
+  id: string
+  name: string
+  minPlayers: number
+  maxPlayers: number
+  complexity: number // 1 to 5
+  scoring: Scoring
+  modes: Mode[]
+  thumbnail: string
+  createdBy: string
+  createdAt: Timestamp
+}
+
+/** Visible to all approved people, so never add anything private. */
+export interface Session {
+  id: string
+  name: string
+  startDate: string // YYYY-MM-DD
+  endDate: string
+  createdBy: string
+  createdAt: Timestamp
+}
+
+/** A player in a session. The `id` is that of the player. */
+export interface Participant extends Metrics {
+  id: string
+  addedBy: string
+  addedAt: Timestamp
+}
+
+/** The part of a play that is also kept in `GameResults`. */
+export interface GameResult extends PlayResult {
+  scoring: Scoring // copied from the game, so editing the game doesn't change history
+  playedAt: Timestamp
+}
+
+export interface Play extends GameResult {
+  id: string
+  gameId: string
+  playerIds: string[] // everyone in `sides`, for searching
+  createdBy: string
+  createdAt: Timestamp
+  updatedBy: string
+  updatedAt: Timestamp
+}
+
+/** All results of one game in a session, by play ID. The `id` is that of the game. */
+export interface GameResults {
+  id: string
+  plays: Record<string, GameResult>
+}

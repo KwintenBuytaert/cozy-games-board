@@ -16,8 +16,12 @@ A place to collect simple, formatted rules for board games, and to track plays d
 
 An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
 navigation bar and a menu. The landing page is a temporary start page. Players, games, plays,
-sessions and pictures don't exist yet. `src/scoring.ts` calculates places and metrics, but no page
-uses it yet.
+sessions and pictures have no pages yet, only a foundation: `firestore.rules`, the types in
+`src/data/types.ts`, `save()` in `src/data/save.ts`, local test data, and `src/scoring.ts` for
+places and metrics.
+
+Approving an account in the app doesn't work with these rules yet: it must also link a player, which
+the app can't do so far. Removing access works.
 
 ## Access
 
@@ -41,6 +45,8 @@ uses it yet.
 - `firestore.rules` protects the data and closes everything it doesn't mention, so each new
   collection needs rules and tests. The owner publishes the file by pasting it into the Firebase
   console: say so whenever it changes.
+- Every write goes through `save()` in `src/data/save.ts`. A plain `setDoc` or `updateDoc` queues
+  silently when offline, and its promise then never settles.
 - Pictures: Cloud Storage needs billing, so compress them in the browser and store them in
   Firestore (documents are limited to 1 MiB). Aim for about 150 KB, plus a small thumbnail.
 - Config comes from four `VITE_FIREBASE_*` variables: `.env.local` on this computer (ignored by

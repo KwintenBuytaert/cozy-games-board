@@ -2,15 +2,102 @@ rules_version = '2';
 
 // Published by hand: paste this file in the Firebase console under
 // Firestore Database > Rules. Run `npm test` before publishing a change.
+//
+// The rules decide who may write and check the shape of the data. They can't prove that metrics are
+// calculated correctly: people in a session are trusted with that.
+//
+// Keep the rules for plays, participants and game results short. Saving a play with 12 players
+// checks 14 documents in one transaction, which may look up at most 20 documents and evaluate
+// 1,000 expressions.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Who is asking
+
     function signedIn() {
       return request.auth != null;
     }
 
+    function member() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data;
+    }
+
     function isAdmin() {
-      return signedIn()
-        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role == 'admin';
+      return signedIn() && member().role == 'admin';
+    }
+
+    function isApproved() {
+      return signedIn() && member().role in ['player', 'admin'];
+    }
+
+    // Checks the role too: someone whose access was revoked keeps their playerId.
+    function isMe(playerId) {
+      return isApproved() && member().get('playerId', '') == playerId;
+    }
+
+    function isCreator(sessionId) {
+      return get(/databases/$(database)/documents/sessions/$(sessionId)).data.createdBy
+        == request.auth.uid;
+    }
+
+    function takesPart(playerId, sessionId) {
+      return playerId != ''
+        && exists(/databases/$(database)/documents/sessions/$(sessionId)/participants/$(playerId));
+    }
+
+    // Goes from cheap to expensive. Needs an existing session, except for the admin.
+    function hasAccess(me, sessionId) {
+      return me.role == 'admin'
+        || (me.role == 'player'
+          && (takesPart(me.get('playerId', ''), sessionId) || isCreator(sessionId)));
+    }
+
+    function inSession(sessionId) {
+      return signedIn() && hasAccess(member(), sessionId);
+    }
+
+    // A new session and its participants are made in one transaction. The session doesn't exist
+    // yet then, so look at how it will be afterwards. For an existing session that is the same,
+    // because its creator never changes.
+    function canAddParticipants(sessionId) {
+      return isApproved()
+        && (getAfter(/databases/$(database)/documents/sessions/$(sessionId)).data.createdBy
+            == request.auth.uid
+          || inSession(sessionId));
+    }
+
+    // What is written
+
+    function hasExactly(keys) {
+      return request.resource.data.keys().hasOnly(keys)
+        && request.resource.data.keys().hasAll(keys);
+    }
+
+    function changesOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function createdNow() {
+      return request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    function isPicture(value, max) {
+      return value is string
+        && value.size() <= max
+        && value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+    }
+
+    function isThumbnail(value) {
+      return value == '' || isPicture(value, 20000);
+    }
+
+    function isFullPicture() {
+      return hasExactly(['dataUrl']) && isPicture(request.resource.data.dataUrl, 250000);
     }
 
     // One document per person who has signed in. The role decides what they may do:
@@ -23,20 +110,206 @@ service cloud.firestore {
       // People can only add themselves, with their real email, and only as 'pending'.
       allow create: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.keys().hasAll(['name', 'email', 'role', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'createdAt'])
+        && hasExactly(['name', 'email', 'role', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 100
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'pending'
         && request.resource.data.createdAt == request.time;
 
-      // Admins can only switch other people between 'pending' and 'player'.
       allow update: if isAdmin()
-        && request.auth.uid != uid
-        && resource.data.role in ['pending', 'player']
-        && request.resource.data.role in ['pending', 'player']
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
+        && changesOnly(['role', 'playerId'])
+        && roleIsValid()
+        && playerIsValid();
+
+      // Admins can only switch other people between 'pending' and 'player'.
+      function roleIsValid() {
+        return request.resource.data.role == resource.data.role
+          || (request.auth.uid != uid
+            && resource.data.role in ['pending', 'player']
+            && request.resource.data.role in ['pending', 'player']);
+      }
+
+      // Someone with access needs a player that exists. Someone without access may also have none,
+      // or keep the one they had.
+      function playerIsValid() {
+        let playerId = request.resource.data.get('playerId', '');
+        return (request.resource.data.role == 'pending'
+            && playerId in ['', resource.data.get('playerId', '')])
+          || (isText(playerId, 100)
+            && existsAfter(/databases/$(database)/documents/players/$(playerId)));
+      }
+    }
+
+    // The people who play, with or without an account.
+    match /players/{playerId} {
+      allow read: if isApproved();
+      allow create: if isApproved()
+        && hasExactly(['name', 'thumbnail', 'createdBy', 'createdAt'])
+        && createdNow()
+        && isValidPlayer();
+      allow update: if (isMe(playerId) || isAdmin())
+        && changesOnly(['name', 'thumbnail'])
+        && isValidPlayer();
+      allow delete: if isAdmin(); // for merging duplicates
+
+      function isValidPlayer() {
+        return isText(request.resource.data.name, 60)
+          && isThumbnail(request.resource.data.thumbnail);
+      }
+
+      match /picture/full {
+        allow read: if isApproved();
+        allow create: if (isMe(playerId) || isAdmin() || (isApproved() && isNewPlayer()))
+          && isFullPicture();
+        allow update: if (isMe(playerId) || isAdmin()) && isFullPicture();
+        allow delete: if isMe(playerId) || isAdmin();
+
+        // Made in the same transaction as this picture.
+        function isNewPlayer() {
+          return !exists(/databases/$(database)/documents/players/$(playerId))
+            && existsAfter(/databases/$(database)/documents/players/$(playerId));
+        }
+      }
+    }
+
+    // Shared by all sessions.
+    match /games/{gameId} {
+      allow read: if isApproved();
+      allow create: if isApproved()
+        && hasExactly(['name', 'minPlayers', 'maxPlayers', 'complexity', 'scoring', 'modes',
+          'thumbnail', 'createdBy', 'createdAt'])
+        && createdNow()
+        && isValidGame();
+      allow update: if isApproved()
+        && changesOnly(['name', 'minPlayers', 'maxPlayers', 'complexity', 'scoring', 'modes',
+          'thumbnail'])
+        && isValidGame();
+
+      function isValidGame() {
+        let game = request.resource.data;
+        return isText(game.name, 80)
+          && game.minPlayers is int
+          && game.maxPlayers is int
+          && game.minPlayers >= 1
+          && game.minPlayers <= game.maxPlayers
+          && game.maxPlayers <= 99
+          && game.complexity in [1, 2, 3, 4, 5]
+          && game.scoring in ['order', 'highest', 'lowest']
+          && game.modes is list
+          && game.modes.size() >= 1
+          && game.modes.size() <= 3
+          && game.modes.hasOnly(['solo', 'teams', 'coop'])
+          && isThumbnail(game.thumbnail);
+      }
+
+      match /picture/full {
+        allow read, delete: if isApproved();
+        allow create, update: if isApproved() && isFullPicture();
+      }
+    }
+
+    // Everyone approved can read this, so it holds names and dates only. The rest is private to
+    // the people in the session.
+    match /sessions/{sessionId} {
+      allow read: if isApproved();
+      allow create: if isApproved()
+        && hasExactly(['name', 'startDate', 'endDate', 'createdBy', 'createdAt'])
+        && createdNow()
+        && isValidSession();
+      allow update: if isApproved()
+        && (resource.data.createdBy == request.auth.uid || isAdmin())
+        && changesOnly(['name', 'startDate', 'endDate'])
+        && isValidSession();
+
+      function isDate(value) {
+        return value is string && value.matches('[0-9]{4}-[01][0-9]-[0-3][0-9]');
+      }
+
+      function isValidSession() {
+        let session = request.resource.data;
+        return isText(session.name, 80)
+          && isDate(session.startDate)
+          && isDate(session.endDate)
+          && session.startDate <= session.endDate;
+      }
+
+      // Being here means being in the session.
+      match /participants/{playerId} {
+        // People may ask for their own document in any session, to find out where they take part.
+        allow get: if isMe(playerId) || inSession(sessionId);
+        allow list: if inSession(sessionId);
+        allow create: if canAddParticipants(sessionId) && startsAtZero();
+        allow update: if inSession(sessionId)
+          && changesOnly(['plays', 'wins', 'rankedPlays', 'rankSum',
+            'playedWith', 'lostTo', 'assistedBy'])
+          && hasMetrics();
+        allow delete: if isAdmin()
+          || (isApproved() && isCreator(sessionId) && resource.data.plays == 0);
+
+        function hasMetrics() {
+          let metrics = request.resource.data;
+          return metrics.plays is int
+            && metrics.wins is int
+            && metrics.rankedPlays is int
+            && metrics.rankSum is int
+            && metrics.playedWith is map
+            && metrics.lostTo is map
+            && metrics.assistedBy is map;
+        }
+
+        function startsAtZero() {
+          let added = request.resource.data;
+          return hasExactly(['addedBy', 'addedAt', 'plays', 'wins', 'rankedPlays', 'rankSum',
+              'playedWith', 'lostTo', 'assistedBy'])
+            && hasMetrics()
+            && added.addedBy == request.auth.uid
+            && added.addedAt == request.time
+            && added.plays == 0
+            && added.wins == 0
+            && added.rankedPlays == 0
+            && added.rankSum == 0
+            && added.playedWith.size() == 0
+            && added.lostTo.size() == 0
+            && added.assistedBy.size() == 0;
+        }
+      }
+
+      match /plays/{playId} {
+        allow read, delete: if inSession(sessionId);
+        allow create: if inSession(sessionId)
+          && hasExactly(['gameId', 'mode', 'scoring', 'playedAt', 'sides', 'playerIds',
+            'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+          && createdNow()
+          && isValidPlay();
+        allow update: if inSession(sessionId)
+          && changesOnly(['gameId', 'mode', 'scoring', 'playedAt', 'sides', 'playerIds',
+            'updatedBy', 'updatedAt'])
+          && isValidPlay();
+
+        // The rules can't loop, so what is inside the sides isn't checked.
+        function isValidPlay() {
+          let play = request.resource.data;
+          return isText(play.gameId, 100)
+            && play.mode in ['solo', 'teams', 'coop']
+            && play.scoring in ['order', 'highest', 'lowest']
+            && play.playedAt is timestamp
+            && play.sides is list
+            && play.sides.size() >= (play.mode == 'coop' ? 1 : 2)
+            && play.playerIds is list
+            && play.playerIds.size() >= play.sides.size()
+            && play.updatedBy == request.auth.uid
+            && play.updatedAt == request.time;
+        }
+      }
+
+      // All results of one game in one document, so an overview of a game costs one read.
+      match /gameResults/{gameId} {
+        allow read: if inSession(sessionId);
+        allow create, update: if inSession(sessionId)
+          && hasExactly(['plays'])
+          && request.resource.data.plays is map;
+      }
     }
 
     // Everything else is closed until a rule here opens it.
