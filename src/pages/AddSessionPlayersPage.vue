@@ -6,7 +6,7 @@ import PlayerToggleList from '../components/PlayerToggleList.vue'
 import { players } from '../data/players'
 import { errorMessage } from '../data/save'
 import { addParticipants, followParticipants, inSession } from '../data/sessions'
-import { beforeLeave, go, route } from '../router'
+import { beforeLeave, goBack, route } from '../router'
 import { text } from '../text'
 import { showToast } from '../toast'
 
@@ -14,10 +14,8 @@ const { id } = route.params
 const detail = `/sessies/${id}`
 const participants = followParticipants(() => id)
 
-const candidates = computed(() => {
-  const present = new Set(participants.items.map((participant) => participant.id))
-  return players.items.filter((player) => !present.has(player.id))
-})
+const present = computed(() => new Set(participants.items.map((participant) => participant.id)))
+const candidates = computed(() => players.items.filter((player) => !present.value.has(player.id)))
 
 const chosen = ref<string[]>([])
 const saving = ref(false)
@@ -35,9 +33,11 @@ async function add() {
     await addParticipants(id, chosen.value)
     chosen.value = []
     showToast(text.sessions.added(count))
-    go(detail, { replace: true })
+    goBack(detail)
   } catch (reason) {
     error.value = errorMessage(reason)
+    // Some of them may be in it already.
+    chosen.value = chosen.value.filter((playerId) => !present.value.has(playerId))
   } finally {
     saving.value = false
   }

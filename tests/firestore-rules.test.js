@@ -19,6 +19,7 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore'
+import { DOCUMENTS_AT_ONCE } from '../src/groups.ts'
 
 const PROJECT = 'demo-cozy-games-board'
 const RESET = `http://127.0.0.1:8080/emulator/v1/projects/${PROJECT}/databases/(default)/documents`
@@ -358,6 +359,19 @@ test('a session and its participants can be made in one transaction', async () =
   await denied(create(outsider, 'outsider', 'creator'))
   await only(APPROVED, (db, uid) => create(db, uid, uid))
   await denied(setDoc(doc(outsider, 'sessions/none/participants/olga'), newParticipant('outsider')))
+})
+
+// As the app does: it looks first who is in the session already, and adds DOCUMENTS_AT_ONCE of src/groups.ts.
+test('everyone in a session can add a group of players to it', async () => {
+  await only(IN_SESSION, (db, uid) =>
+    runTransaction(db, async (transaction) => {
+      const group = Array.from({ length: DOCUMENTS_AT_ONCE }, (_, index) => `${uid}${index}`)
+      const stored = await Promise.all(
+        group.map((id) => transaction.get(doc(db, 'sessions/s/participants', id))),
+      )
+      for (const { ref } of stored) transaction.set(ref, newParticipant(uid))
+    }),
+  )
 })
 
 test('a participant can save, correct and delete a play with 12 players', async () => {

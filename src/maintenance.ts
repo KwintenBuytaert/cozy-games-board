@@ -84,11 +84,6 @@ export function replacePlayer(sides: Side[], fromId: string, toId: string): Side
   }))
 }
 
-export function inGroups<T>(items: T[], size: number): T[][] {
-  const count = Math.ceil(items.length / size)
-  return Array.from({ length: count }, (_, index) => items.slice(index * size, (index + 1) * size))
-}
-
 function union(a: string[], b: string[]) {
   return [...new Set([...a, ...b])]
 }

@@ -64,6 +64,8 @@ refers to a player ID must be added to the merge.
   console: say so whenever it changes.
 - Every write goes through `save()` in `src/data/save.ts`. A plain `setDoc` or `updateDoc` queues
   silently when offline, and its promise then never settles.
+- Writing many documents: in groups of `DOCUMENTS_AT_ONCE` (`src/groups.ts`), because of the limits on
+  rules, and so that doing it again finishes the rest. Only a play is saved in one transaction as a whole.
 - Pictures: Cloud Storage needs billing, so compress them in the browser and store them in
   Firestore (documents are limited to 1 MiB). Aim for about 150 KB, plus a small thumbnail.
 - Config comes from four `VITE_FIREBASE_*` variables: `.env.local` on this computer (ignored by

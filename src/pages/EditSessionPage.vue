@@ -10,7 +10,7 @@ import {
   updateSession,
   type SessionInput,
 } from '../data/sessions'
-import { beforeLeave, go, route } from '../router'
+import { beforeLeave, goBack, route } from '../router'
 import { text } from '../text'
 import { showToast } from '../toast'
 
@@ -27,7 +27,7 @@ function update(input: SessionInput) {
 
 function done() {
   showToast(text.common.saved)
-  go(detail, { replace: true })
+  goBack(detail)
 }
 </script>
 

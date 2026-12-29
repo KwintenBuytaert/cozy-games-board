@@ -14,6 +14,7 @@ import type { Game, Mode, Scoring } from '../data/types'
 import type { Picture } from '../picture'
 import { MODES } from '../scoring'
 import { text } from '../text'
+import ComplexitySlider from './ComplexitySlider.vue'
 import NameField from './NameField.vue'
 import NumberStepper from './NumberStepper.vue'
 import PicturePicker from './PicturePicker.vue'
@@ -57,7 +58,6 @@ const defaultMode = computed({
   set: (first: Mode) => (fields.modes = [first, ...fields.modes.filter((mode) => mode !== first)]),
 })
 
-const complexityName = computed(() => text.games.complexities[fields.complexity - 1])
 const dirty = computed(
   () =>
     !saved.value &&
@@ -154,21 +154,7 @@ async function submitForm() {
       </div>
     </fieldset>
 
-    <div>
-      <div class="complexity">
-        <label :for="fieldId">{{ text.games.complexity }}</label>
-        <output :for="fieldId">{{ complexityName }}</output>
-      </div>
-      <input
-        :id="fieldId"
-        v-model.number="fields.complexity"
-        type="range"
-        min="1"
-        max="5"
-        step="1"
-        :aria-valuetext="complexityName"
-      />
-    </div>
+    <ComplexitySlider v-model="fields.complexity" />
 
     <fieldset>
       <legend>{{ text.games.scoring }}</legend>
@@ -238,17 +224,6 @@ form {
   margin-top: 0.25rem;
 }
 
-.complexity {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-weight: 600;
-}
-
-output {
-  font-weight: 400;
-}
-
 .default {
   display: flex;
   align-items: center;
@@ -258,13 +233,6 @@ output {
 
 .default select {
   flex: 1;
-}
-
-[type='range'] {
-  display: block;
-  width: 100%;
-  height: 2.75rem;
-  margin: 0;
 }
 
 .actions {

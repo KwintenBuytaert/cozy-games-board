@@ -96,12 +96,10 @@ async function remove() {
   }
   deleting.value = false
 }
-
-const back = () => goBack('/')
 </script>
 
 <template>
-  <PageHeader :title="gameName || text.history.play" :back>
+  <PageHeader :title="gameName || text.history.play" back="/">
     <template v-if="play" #action>
       <button type="button" class="quiet" @click="openWizard(sessionId, { play })">
         {{ text.history.edit }}

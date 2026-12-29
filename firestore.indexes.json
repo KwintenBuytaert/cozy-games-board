@@ -26,5 +26,11 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "gameResults", "fieldPath": "plays", "indexes": [] },
+    { "collectionGroup": "participants", "fieldPath": "playedWith", "indexes": [] },
+    { "collectionGroup": "participants", "fieldPath": "lostTo", "indexes": [] },
+    { "collectionGroup": "participants", "fieldPath": "assistedBy", "indexes": [] },
+    { "collectionGroup": "plays", "fieldPath": "sides", "indexes": [] }
+  ]
 }
