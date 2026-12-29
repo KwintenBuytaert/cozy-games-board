@@ -16,9 +16,10 @@ A place to collect simple, formatted rules for board games, and to track plays d
 
 An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
 navigation bar and a menu. The landing page is a temporary start page. Players, games, plays,
-sessions and pictures have no pages yet, only a foundation: `firestore.rules`, the types in
+and sessions have no pages yet, only a foundation: `firestore.rules`, the types in
 `src/data/types.ts`, `save()` in `src/data/save.ts`, local test data, and `src/scoring.ts` for
-places and metrics.
+places and metrics. Pictures can be prepared (`src/picture.ts`), loaded (`src/data/pictures.ts`), chosen
+and shown (`PicturePicker.vue` and `Avatar.vue` in `src/components/`), but no page uses this yet.
 
 Approving an account in the app doesn't work with these rules yet: it must also link a player, which
 the app can't do so far. Removing access works.

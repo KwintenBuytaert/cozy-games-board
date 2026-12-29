@@ -54,6 +54,13 @@ export const text = {
     denied: 'Je hebt geen toegang om dit te bewaren.',
     failed: 'Bewaren is niet gelukt. Probeer het opnieuw.',
   },
+  picture: {
+    choose: 'Foto kiezen',
+    change: 'Andere foto kiezen',
+    remove: 'Foto verwijderen',
+    busy: 'Foto verwerken…',
+    unusable: 'Deze foto kan niet gebruikt worden. Kies een andere, liefst een JPEG of PNG.',
+  },
   notFound: {
     title: 'Niet gevonden',
     text: 'Deze pagina bestaat niet of is niet voor jou beschikbaar.',

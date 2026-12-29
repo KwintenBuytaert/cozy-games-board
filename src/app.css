@@ -11,6 +11,20 @@
   --selected: light-dark(#2e8b57, #6fd39b); /* selected players; never follows the theme */
   --error: light-dark(#a3301f, #ffab9c);
   --backdrop: rgb(0 0 0 / 45%);
+
+  /* Players without a picture. Never change the order or the number: a player's color is an index
+     into this list (src/meeple.ts), so everyone would get another color. */
+  --meeple-0: #f2c20c; /* yellow */
+  --meeple-1: #ee8a2c; /* orange */
+  --meeple-2: #d9483b; /* red */
+  --meeple-3: #e573a8; /* pink */
+  --meeple-4: #8d63c9; /* purple */
+  --meeple-5: #3d7fd0; /* blue */
+  --meeple-6: #23a0a0; /* teal */
+  --meeple-7: #46a35a; /* green */
+  --meeple-8: #a06c42; /* brown */
+  --meeple-9: #7d8a92; /* grey */
+
   --radius-s: 0.75rem;
   --radius-m: 1.25rem;
   --radius-full: 999px;
