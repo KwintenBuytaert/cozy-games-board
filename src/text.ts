@@ -101,6 +101,25 @@ export const text = {
     busy: 'Foto verwerken…',
     unusable: 'Deze foto kan niet gebruikt worden. Kies een andere, liefst een JPEG of PNG.',
   },
+  install: {
+    button: 'Installeer de app',
+    ios: [
+      'Tik op Deel, het vierkant met een pijl omhoog. Zie je dat niet? Open dan eerst het menu in of naast de adresbalk.',
+      'Kies Zet op beginscherm. Scrol omlaag of toon meer opties als je het niet meteen ziet.',
+      'Laat Open als webapp aan staan en tik op Voeg toe.',
+    ],
+    android: [
+      'Open het menu van je browser.',
+      'Kies App installeren of Toevoegen aan startscherm.',
+    ],
+    desktop: [
+      'Chrome of Edge: klik op het installeericoon rechts in de adresbalk.',
+      'Safari op een Mac: klik op Deel en kies Voeg toe aan Dock.',
+      'Firefox op Windows: klik op het webapp-icoon in de adresbalk.',
+    ],
+    unsupported:
+      'Zie je dit niet? Dan is de app misschien al geïnstalleerd, of kan je browser dit niet. In een gewoon tabblad werkt alles ook.',
+  },
   notFound: {
     title: 'Niet gevonden',
     text: 'Deze pagina bestaat niet of is niet voor jou beschikbaar.',

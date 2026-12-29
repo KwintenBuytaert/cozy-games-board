@@ -35,7 +35,11 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(request.mode === 'navigate' ? './' : request)
+      // Some servers, such as `vite preview`, send `Vary: Origin`. The files were stored without an
+      // Origin header and scripts are requested with one, so they would never match.
+      const cached = await cache.match(request.mode === 'navigate' ? './' : request, {
+        ignoreVary: true,
+      })
       return cached ?? fetch(request)
     }),
   )

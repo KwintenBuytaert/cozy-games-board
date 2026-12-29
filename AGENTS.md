@@ -19,6 +19,7 @@ navigation bar and a menu. Players can be listed, added and edited, with a pictu
 links each account to a player. The landing page is a temporary start page. Games, plays and
 sessions have no pages yet, only a foundation: `firestore.rules`, the types in
 `src/data/types.ts`, local test data, and `src/scoring.ts` for places and metrics.
+The menu and the sign-in screen have an install button (`src/install.ts`).
 
 ## Access
 

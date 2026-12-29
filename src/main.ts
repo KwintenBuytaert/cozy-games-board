@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import './app.css'
+import './install'
 import { startRouter } from './router'
 import { routes } from './routes'
 

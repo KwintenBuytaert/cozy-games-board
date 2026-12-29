@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { account, signIn, signOut } from './account'
 import AppShell from './AppShell.vue'
+import InstallButton from './components/InstallButton.vue'
 import Toast from './components/Toast.vue'
 import { text } from './text'
 </script>
@@ -20,6 +21,7 @@ import { text } from './text'
       <template v-else-if="account.status === 'signed-out'">
         <button @click="signIn">{{ text.account.signIn }}</button>
         <p v-if="account.error" class="error" role="alert">{{ account.error }}</p>
+        <InstallButton />
       </template>
 
       <template v-else>
