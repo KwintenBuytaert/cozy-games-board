@@ -99,7 +99,11 @@ async function remove() {
 </script>
 
 <template>
-  <PageHeader :title="gameName || text.history.play" back="/">
+  <PageHeader
+    :title="gameName || text.history.play"
+    :link="gameName && play ? `/spellen/${play.gameId}` : undefined"
+    back="/"
+  >
     <template v-if="play" #action>
       <button type="button" class="quiet" @click="openWizard(sessionId, { play })">
         {{ text.history.edit }}

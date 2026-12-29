@@ -11,8 +11,8 @@ import Avatar from './Avatar.vue'
 import AvatarStack from './AvatarStack.vue'
 import Crown from './Crown.vue'
 
-// One play in a list, inside an <li>: the game, who won and who played. The game links to its own page
-// and the rest of the row to the play. In a list by score it shows that score, who had it and the date.
+// One play in a list, inside an <li>: the game, who won and who played. The whole row links to the play.
+// In a list by score it shows that score, who had it and the date.
 const { play, scored } = defineProps<{
   play: PlaySummary
   sessionId: string
@@ -53,12 +53,10 @@ const label = computed(() => {
 
 <template>
   <div class="row play">
-    <a class="game picture" :href="`#/spellen/${play.gameId}`" tabindex="-1" aria-hidden="true">
-      <Avatar kind="game" :id="play.gameId" :name="gameName" :thumbnail="game?.thumbnail ?? ''" size="s" />
-    </a>
+    <Avatar kind="game" :id="play.gameId" :name="gameName" :thumbnail="game?.thumbnail ?? ''" size="s" />
     <div class="grow lines">
       <div class="line">
-        <a class="grow game" :href="`#/spellen/${play.gameId}`">{{ gameName }}</a>
+        <span class="grow title">{{ gameName }}</span>
         <span class="small when">{{ when }}</span>
       </div>
       <div class="line">
@@ -79,10 +77,8 @@ const label = computed(() => {
 </template>
 
 <style scoped>
-/* Isolated, so that its links stay below the button and the navigation at the bottom. */
 .play {
-  position: relative;
-  isolation: isolate;
+  position: relative; /* for the link, which covers the row */
 }
 
 .play:has(.result:hover) {
@@ -100,22 +96,9 @@ const label = computed(() => {
   min-width: 0;
 }
 
-/* Above the link to the play, which covers the row. */
-.game {
-  z-index: 1;
-  text-decoration: none;
-}
-
-.game:not(.picture) {
-  flex: 0 1 auto;
-  margin-right: auto;
-  color: var(--text);
+.title {
   font-weight: 600;
   line-height: 1.3;
-}
-
-.game:not(.picture):hover {
-  text-decoration: underline;
 }
 
 .result {
@@ -188,10 +171,6 @@ const label = computed(() => {
 
   .line {
     display: contents;
-  }
-
-  .game:not(.picture) {
-    justify-self: start;
   }
 
   .when {

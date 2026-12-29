@@ -4,6 +4,7 @@ import { text } from '../text'
 
 defineProps<{
   title: string
+  link?: string // the path of the page that the title is about, if that is another one
   back?: string // shows "Terug", which opens this path if there is no previous page in the app
 }>()
 </script>
@@ -18,7 +19,10 @@ defineProps<{
     </div>
     <div class="title">
       <!-- AppShell moves the focus here on each new page. -->
-      <h1 tabindex="-1">{{ title }}</h1>
+      <h1 tabindex="-1">
+        <a v-if="link" :href="`#${link}`">{{ title }}</a>
+        <template v-else>{{ title }}</template>
+      </h1>
       <slot name="action" />
     </div>
   </header>
@@ -70,5 +74,10 @@ header > :first-child {
 h1 {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+h1 a {
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.2em;
 }
 </style>
