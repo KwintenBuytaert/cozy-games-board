@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import {
   createPlayer,
   MAX_PLAYER_NAME,
@@ -10,9 +10,9 @@ import {
 } from '../data/players'
 import { errorMessage } from '../data/save'
 import type { Player } from '../data/types'
-import { compareNames } from '../format'
 import type { Picture } from '../picture'
 import { text } from '../text'
+import NameField from './NameField.vue'
 import PicturePicker from './PicturePicker.vue'
 
 // Doesn't navigate: listen to `saved`. For unsaved changes, read `dirty` through a template ref.
@@ -34,30 +34,19 @@ const pictureBusy = ref(false)
 const saving = ref(false)
 const saved = ref(false)
 const error = ref('')
-const input = useTemplateRef('input')
-const fieldId = useId()
+const nameField = useTemplateRef('nameField')
 
 const dirty = computed(
   () =>
     !saved.value &&
     (name.value !== firstName || picture.value !== undefined || pictureBusy.value),
 )
-const namesake = computed(() =>
-  players.items.find(
-    (other) => other.id !== id && compareNames(other.name.trim(), name.value.trim()) === 0,
-  ),
-)
 
 defineExpose({ dirty })
 
 async function submitForm() {
-  if (saving.value || pictureBusy.value) return
+  if (saving.value || pictureBusy.value || !nameField.value!.check()) return
   const values = { name: name.value.trim(), picture: picture.value }
-  if (!values.name) {
-    error.value = text.players.nameMissing
-    input.value!.focus()
-    return
-  }
   saving.value = true
   error.value = ''
   try {
@@ -84,22 +73,15 @@ async function submitForm() {
       :name
       :thumbnail="player?.thumbnail ?? ''"
     />
-    <div class="field">
-      <label :for="fieldId">{{ text.players.name }}</label>
-      <input
-        :id="fieldId"
-        ref="input"
-        v-model="name"
-        :maxlength="MAX_PLAYER_NAME"
-        autocomplete="off"
-        autocapitalize="words"
-        required
-        @input="error = ''"
-      />
-      <p class="small" role="status">
-        {{ namesake ? text.players.nameExists(namesake.name) : '' }}
-      </p>
-    </div>
+    <NameField
+      :id
+      ref="nameField"
+      v-model="name"
+      :others="players.items"
+      :exists="text.players.nameExists"
+      :maxlength="MAX_PLAYER_NAME"
+      @input="error = ''"
+    />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <button :aria-disabled="saving || pictureBusy">{{ submit ?? text.common.save }}</button>
   </form>
@@ -110,18 +92,5 @@ form {
   display: grid;
   gap: 1rem;
   max-width: 27rem;
-}
-
-.field {
-  display: grid;
-  gap: 0.25rem;
-}
-
-label {
-  font-weight: 600;
-}
-
-[role='status']:empty {
-  display: none;
 }
 </style>
