@@ -31,7 +31,7 @@ watch(() => players.loading, restoreScroll, { flush: 'post' })
         :placeholder="text.players.search"
         :aria-label="text.players.search"
       />
-      <ul v-if="found.length" class="list">
+      <ul v-if="found.length" class="list columns">
         <li v-for="player in found" :key="player.id">
           <a class="row" :href="`#/spelers/${player.id}`">
             <Avatar kind="player" :id="player.id" :name="player.name" :thumbnail="player.thumbnail" size="s" />
@@ -44,14 +44,3 @@ watch(() => players.loading, restoreScroll, { flush: 'post' })
     </div>
   </LiveContent>
 </template>
-
-<style scoped>
-/* A name is short, so a wide screen has room for two next to each other. */
-@media (min-width: 48rem) {
-  .list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.5rem;
-  }
-}
-</style>
