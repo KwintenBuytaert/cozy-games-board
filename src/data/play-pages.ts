@@ -110,15 +110,19 @@ async function load(search: Search, count: number) {
   search.loading = true
   search.error = ''
   try {
-    for (let page = 0; page < MAX_PAGES && search.more && search.items.length < goal; page++) {
-      const { docs, metadata } = await getDocs(nextPage(search))
+    for (let pages = MAX_PAGES; pages > 0 && search.more && search.items.length < goal; ) {
+      // What is still missing, in one request: a long list that loads again needs several pages.
+      const wanted = Math.min(pages, Math.ceil((goal - search.items.length) / PAGE_SIZE))
+      pages -= wanted
+      const size = wanted * PAGE_SIZE
+      const { docs, metadata } = await getDocs(nextDocs(search, size))
       const plays = docs.map((snapshot) => ({ ...snapshot.data(), id: snapshot.id }) as Play)
       // A play that was moved in time meanwhile could come by twice.
       const known = new Set(search.items.map(({ id }) => id))
       const found = plays.filter((play) => !known.has(play.id) && matchesFilters(play, search.filters))
       search.items = [...search.items, ...found]
       search.last = docs.at(-1) ?? search.last
-      search.more = docs.length === PAGE_SIZE
+      search.more = docs.length === size
       if (metadata.fromCache) {
         search.outdated = true
         search.more = false
@@ -136,7 +140,7 @@ async function load(search: Search, count: number) {
 
 // Firestore allows one array-contains, so matchesFilters() checks the other players. Each combination
 // of a game, a player and the time needs an index: see firestore.indexes.json.
-function nextPage({ sessionId, filters, last }: Search) {
+function nextDocs({ sessionId, filters, last }: Search, size: number) {
   const { gameId, playerIds } = filters
   const { first: from, last: to } = timeLimits(filters)
   return query(
@@ -148,7 +152,7 @@ function nextPage({ sessionId, filters, last }: Search) {
     orderBy('playedAt', 'desc'),
     // The document itself, not its time: with equal times, that would skip or repeat plays.
     ...(last ? [startAfter(last)] : []),
-    limit(PAGE_SIZE),
+    limit(size),
   )
 }
 
