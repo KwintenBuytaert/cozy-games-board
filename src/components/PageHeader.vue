@@ -29,6 +29,21 @@ defineProps<{
 </template>
 
 <style scoped>
+header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* The menu button of AppShell is next to the first row. */
+header > :first-child {
+  padding-right: var(--menu-room, 0px);
+}
+
+/* Makes one line as high as that button, so they line up, also when the action doesn't fit beside it. */
+.title:first-child h1 {
+  padding-block: 0.325rem;
+}
+
 .top {
   display: flex;
   align-items: center;
@@ -53,7 +68,7 @@ defineProps<{
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 h1 {

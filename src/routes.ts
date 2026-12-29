@@ -17,19 +17,22 @@ import PlayersPage from './pages/PlayersPage.vue'
 import SessionPage from './pages/SessionPage.vue'
 import SessionsPage from './pages/SessionsPage.vue'
 import StartPage from './pages/StartPage.vue'
+import { closestPath } from './route-match'
+import { route } from './router'
 
 export interface PageRoute {
   name: string
   path: string
   component: Component
   adminOnly?: boolean
+  under?: string // the path of the page it belongs to, if its own path doesn't show that
 }
 
 // Add a page here and its links in the navigation and menu appear by themselves.
 // The first match wins: put '/spelers/nieuw' before '/spelers/:id'. Never use import() here.
 export const routes: PageRoute[] = [
   { name: 'start', path: '/', component: StartPage },
-  { name: 'log-play', path: '/nieuw/:step', component: LogPlayPage },
+  { name: 'log-play', path: '/nieuw/:step', component: LogPlayPage, under: '/' },
   { name: 'leaderboard', path: '/klassement', component: LeaderboardPage },
   { name: 'players', path: '/spelers', component: PlayersPage },
   { name: 'new-player', path: '/spelers/nieuw', component: NewPlayerPage },
@@ -57,5 +60,20 @@ export function availableLinks<T extends { page: string }>(links: T[]) {
   return links.flatMap((link) => {
     const page = pageFor(link.page)
     return page ? [{ ...link, path: page.path }] : []
+  })
+}
+
+/**
+ * Adds `current` for aria-current: 'page' for the page on screen, 'true' if that is a page below it. Only
+ * the closest link gets it, so your own profile doesn't also mark the list of players.
+ */
+export function markCurrent<T extends { path: string }>(links: T[]) {
+  const closest = closestPath(
+    links.map(({ path }) => path),
+    pageFor(route.name)?.under ?? route.path,
+  )
+  return links.map((link) => {
+    const current: 'page' | 'true' = link.path === route.path ? 'page' : 'true'
+    return { ...link, current: link.path === closest ? current : undefined }
   })
 }

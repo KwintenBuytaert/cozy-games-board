@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findRoute, matchPath, parseHash } from '../../src/route-match.ts'
+import { closestPath, findRoute, matchPath, parseHash } from '../../src/route-match.ts'
 
 test('splits the hash in a path and a query', () => {
   assert.deepEqual(parseHash(''), { path: '/', query: {} })
@@ -34,4 +34,13 @@ test('takes the first route that fits', () => {
   assert.equal(findRoute(routes, '/spelers/nieuw').route, routes[1])
   assert.deepEqual(findRoute(routes, '/spelers/12'), { route: routes[2], params: { id: '12' } })
   assert.equal(findRoute(routes, '/onbekend'), undefined)
+})
+
+test('finds the closest path above a page', () => {
+  const paths = ['/', '/spelers', '/spelers/12']
+  assert.equal(closestPath(paths, '/'), '/')
+  assert.equal(closestPath(paths, '/spelers/3/bewerken'), '/spelers')
+  assert.equal(closestPath(paths, '/spelers/12/bewerken'), '/spelers/12')
+  assert.equal(closestPath(paths, '/spelers/123'), '/spelers')
+  assert.equal(closestPath(paths, '/spellen'), undefined)
 })

@@ -9,6 +9,7 @@ defineProps<{
   closeText?: string
   keepOpen?: boolean // a click beside it doesn't close it, for a dialog with something to fill in
   busy?: boolean // it can't be closed now, because it is saving
+  corner?: boolean // opens at the top right, from the menu button, instead of in the middle
 }>()
 
 const dialog = useTemplateRef('dialog')
@@ -24,6 +25,7 @@ defineExpose({ open, close })
   <!-- A click on the dialog itself, and not on something in it, is a click beside it. -->
   <dialog
     ref="dialog"
+    :class="{ corner }"
     :aria-labelledby="titleId"
     @click.self="keepOpen || busy || close()"
     @cancel="busy && $event.preventDefault()"
@@ -41,6 +43,22 @@ defineExpose({ open, close })
 </template>
 
 <style scoped>
+.corner {
+  width: min(20rem, 100% - 2.5rem);
+  margin: calc(1rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) auto auto;
+}
+
+.corner[open] {
+  animation-name: drop;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

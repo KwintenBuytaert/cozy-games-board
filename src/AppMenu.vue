@@ -4,22 +4,24 @@ import { account, signOut } from './account'
 import InstallButton from './components/InstallButton.vue'
 import ModalDialog from './components/ModalDialog.vue'
 import { waitingMembers } from './data/members'
-import { route } from './router'
-import { availableLinks } from './routes'
+import { availableLinks, markCurrent } from './routes'
 import { text } from './text'
 
 const dialog = useTemplateRef('dialog')
 
-const links = computed(() => [
-  ...(account.playerId
-    ? [{ page: 'player', label: text.nav.profile, path: `/spelers/${account.playerId}` }]
-    : []),
-  ...availableLinks([
-    { page: 'games', label: text.nav.games },
-    { page: 'sessions', label: text.nav.sessions },
-    { page: 'admin', label: text.nav.admin },
+const links = computed(() =>
+  markCurrent([
+    ...(account.playerId
+      ? [{ page: 'player', label: text.nav.profile, path: `/spelers/${account.playerId}` }]
+      : []),
+    ...availableLinks([
+      { page: 'players', label: text.nav.players },
+      { page: 'games', label: text.nav.games },
+      { page: 'sessions', label: text.nav.sessions },
+      { page: 'admin', label: text.nav.admin },
+    ]),
   ]),
-])
+)
 
 defineExpose({
   open: () => dialog.value?.open(),
@@ -28,13 +30,13 @@ defineExpose({
 </script>
 
 <template>
-  <ModalDialog ref="dialog" class="menu" :title="text.nav.menu">
+  <ModalDialog ref="dialog" corner :title="text.nav.menu">
     <ul v-if="links.length">
       <li v-for="link in links" :key="link.page">
         <a
           class="item"
           :href="`#${link.path}`"
-          :aria-current="route.path === link.path ? 'page' : undefined"
+          :aria-current="link.current"
           @click="dialog?.close()"
         >
           {{ link.label }}
@@ -85,16 +87,5 @@ ul {
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
-}
-
-/* On a phone the menu comes from the bottom, close to the button that opened it. */
-@media (max-width: 59.99rem) {
-  .menu {
-    width: 100%;
-    max-width: 100%;
-    margin-bottom: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-radius: var(--radius-m) var(--radius-m) 0 0;
-  }
 }
 </style>
