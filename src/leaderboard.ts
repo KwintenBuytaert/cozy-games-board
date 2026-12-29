@@ -1,4 +1,5 @@
 import { compareNames, formatNumber, formatPercent } from './format.ts'
+import { formatScore } from './plays.ts'
 import {
   averageRank,
   losses,
@@ -68,7 +69,7 @@ export const METRICS: Metric[] = [
     best: 'high',
     points: true,
     value: ({ high }) => high ?? null,
-    format: whole,
+    format: formatScore,
   },
   {
     key: 'low',
@@ -76,7 +77,7 @@ export const METRICS: Metric[] = [
     best: 'low',
     points: true,
     value: ({ low }) => low ?? null,
-    format: whole,
+    format: formatScore,
   },
 ]
 
