@@ -47,10 +47,6 @@ main {
     max(1.25rem, env(safe-area-inset-left));
 }
 
-img {
-  border-radius: var(--radius-m);
-}
-
 h1 {
   margin: 1.25rem 0 0.5rem;
 }
