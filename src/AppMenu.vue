@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { account, signOut } from './account'
+import { waitingMembers } from './data/members'
 import { route } from './router'
 import { availableLinks } from './routes'
 import { text } from './text'
 
 const dialog = useTemplateRef('dialog')
 
-const links = computed(() =>
-  availableLinks([
+const links = computed(() => [
+  ...(account.playerId
+    ? [{ page: 'player', label: text.nav.profile, path: `/spelers/${account.playerId}` }]
+    : []),
+  ...availableLinks([
     { page: 'games', label: text.nav.games },
     { page: 'sessions', label: text.nav.sessions },
     { page: 'admin', label: text.nav.admin },
   ]),
-)
+])
 
 defineExpose({
   open: () => dialog.value?.showModal(),
@@ -36,8 +40,12 @@ defineExpose({
             :href="`#${link.path}`"
             :aria-current="route.path === link.path ? 'page' : undefined"
             @click="dialog?.close()"
-            >{{ link.label }}</a
           >
+            {{ link.label }}
+            <span v-if="link.page === 'admin' && waitingMembers.length" class="badge">{{
+              waitingMembers.length
+            }}</span>
+          </a>
         </li>
       </ul>
       <div class="account">
@@ -78,6 +86,7 @@ ul {
 .item {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 3rem;
   padding: 0 1rem;
   border-radius: var(--radius-s);

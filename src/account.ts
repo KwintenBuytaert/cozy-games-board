@@ -17,6 +17,7 @@ type Status =
   | 'signed-out'
   | 'offline' // signed in, but this device has never loaded the member's role
   | 'pending'
+  | 'unlinked' // approved, but not linked to a player; the admin skips this
   | 'approved'
   | 'failed'
 
@@ -25,6 +26,7 @@ export const account = reactive({
   uid: '',
   name: '',
   isAdmin: false,
+  playerId: '', // can only be empty for the admin, once approved
   error: '',
 })
 
@@ -36,6 +38,7 @@ onAuthStateChanged(auth, (user) => {
   account.uid = user?.uid ?? ''
   account.name = user?.displayName ?? user?.email ?? ''
   account.isAdmin = false
+  account.playerId = ''
   account.status = user ? 'loading' : 'signed-out'
   if (user) stopWatching = watchRole(user)
 })
@@ -55,9 +58,10 @@ function watchRole(user: User) {
     { includeMetadataChanges: true },
     (snapshot) => {
       if (snapshot.exists()) {
-        const role = snapshot.data().role as Role
+        const { role, playerId = '' } = snapshot.data() as { role: Role; playerId?: string }
         account.isAdmin = role === 'admin'
-        account.status = role === 'player' || role === 'admin' ? 'approved' : 'pending'
+        account.playerId = playerId
+        account.status = statusFor(role, playerId)
       } else if (snapshot.metadata.fromCache) {
         account.status = 'offline'
       } else if (!requested) {
@@ -73,6 +77,12 @@ function watchRole(user: User) {
     },
     fail,
   )
+}
+
+function statusFor(role: Role, playerId: string): Status {
+  if (role === 'admin') return 'approved'
+  if (role !== 'player') return 'pending'
+  return playerId ? 'approved' : 'unlinked'
 }
 
 export async function signIn() {

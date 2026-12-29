@@ -21,6 +21,13 @@ export async function save<T>(work: (transaction: Transaction) => Promise<T>): P
   }
 }
 
+/** The Dutch message for anything that went wrong while saving. */
+export function errorMessage(error: unknown) {
+  if (error instanceof SaveError) return error.message
+  console.error('Could not save', error)
+  return text.save.failed
+}
+
 function saveMessage(code: string) {
   switch (code) {
     case 'unavailable':

@@ -2,6 +2,7 @@
 import { computed, onMounted, useTemplateRef, watch } from 'vue'
 import AppMenu from './AppMenu.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import { waitingMembers } from './data/members'
 import NotFoundPage from './pages/NotFoundPage.vue'
 import { onAskToLeave, restoreScroll, route } from './router'
 import { availableLinks, pageFor } from './routes'
@@ -51,7 +52,19 @@ onMounted(() => {
         :aria-current="current(link.path)"
         >{{ link.label }}</a
       >
-      <button class="tab" aria-haspopup="dialog" @click="menu?.open()">{{ text.nav.menu }}</button>
+      <button
+        class="tab"
+        aria-haspopup="dialog"
+        :aria-label="
+          waitingMembers.length ? text.nav.waiting(text.nav.menu, waitingMembers.length) : undefined
+        "
+        @click="menu?.open()"
+      >
+        <span class="label">
+          {{ text.nav.menu }}
+          <span v-if="waitingMembers.length" class="badge">{{ waitingMembers.length }}</span>
+        </span>
+      </button>
     </nav>
     <main ref="main">
       <component :is="page" :key="route.path" />
@@ -104,6 +117,12 @@ nav {
   font-weight: 400;
   text-decoration: none;
   transition: background-color 150ms;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
 }
 
 .tab:hover {

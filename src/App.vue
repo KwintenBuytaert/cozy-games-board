@@ -26,6 +26,7 @@ import { text } from './text'
         <p v-if="account.status === 'pending'" class="card">
           {{ text.account.waiting(account.name) }}
         </p>
+        <p v-else-if="account.status === 'unlinked'" class="card">{{ text.account.unlinked }}</p>
         <p v-else-if="account.status === 'offline'" class="card">{{ text.account.offline }}</p>
         <p v-else class="card error" role="alert">{{ text.account.failed }}</p>
         <button class="quiet" @click="signOut">{{ text.account.signOut }}</button>

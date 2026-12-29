@@ -99,9 +99,4 @@ function remove() {
 [role='status']:empty {
   display: none;
 }
-
-[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: default;
-}
 </style>

@@ -1,6 +1,10 @@
 import type { Component } from 'vue'
 import { account } from './account'
 import MemberList from './MemberList.vue'
+import EditPlayerPage from './pages/EditPlayerPage.vue'
+import NewPlayerPage from './pages/NewPlayerPage.vue'
+import PlayerPage from './pages/PlayerPage.vue'
+import PlayersPage from './pages/PlayersPage.vue'
 import StartPage from './pages/StartPage.vue'
 
 export interface PageRoute {
@@ -14,6 +18,10 @@ export interface PageRoute {
 // The first match wins: put '/spelers/nieuw' before '/spelers/:id'. Never use import() here.
 export const routes: PageRoute[] = [
   { name: 'start', path: '/', component: StartPage },
+  { name: 'players', path: '/spelers', component: PlayersPage },
+  { name: 'new-player', path: '/spelers/nieuw', component: NewPlayerPage },
+  { name: 'player', path: '/spelers/:id', component: PlayerPage },
+  { name: 'edit-player', path: '/spelers/:id/bewerken', component: EditPlayerPage },
   { name: 'admin', path: '/beheer', component: MemberList, adminOnly: true },
 ]
 

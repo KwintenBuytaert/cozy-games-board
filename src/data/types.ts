@@ -1,9 +1,20 @@
 // What Firestore stores, plus the `id` of each document, which is added when it is read.
 // `firestore.rules` checks the same shapes.
 import type { Timestamp } from 'firebase/firestore'
+import type { Role } from '../account.ts'
 import type { Metrics, Mode, PlayResult, Scoring } from '../scoring.ts'
 
 export type { Metrics, Mode, Scoring, Side } from '../scoring.ts'
+
+/** An account: someone who signed in. Only the admin can read those of others. */
+export interface Member {
+  id: string // the uid
+  name: string // from Google, can be ''
+  email: string
+  role: Role
+  playerId?: string // kept when access is revoked
+  createdAt: Timestamp
+}
 
 /** Someone who plays, with or without an account. */
 export interface Player {

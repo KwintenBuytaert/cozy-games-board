@@ -10,7 +10,7 @@ const props = withDefaults(
     id: string
     name: string
     thumbnail: string // '' shows a meeple or a letter
-    size?: 's' | 'm' | 'l'
+    size?: 's' | 'm' | 'l' | 'xl'
   }>(),
   { size: 'm' },
 )
@@ -51,6 +51,10 @@ const letter = computed(() => [...props.name.trim()][0]?.toUpperCase())
 
 .l {
   --size: 4.5rem;
+}
+
+.xl {
+  --size: 12rem;
 }
 
 .player {

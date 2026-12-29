@@ -15,19 +15,16 @@ A place to collect simple, formatted rules for board games, and to track plays d
 ## Status
 
 An installable, offline-capable app in Dutch, with Google sign-in, approval of accounts, pages, a
-navigation bar and a menu. The landing page is a temporary start page. Players, games, plays,
-and sessions have no pages yet, only a foundation: `firestore.rules`, the types in
-`src/data/types.ts`, `save()` in `src/data/save.ts`, local test data, and `src/scoring.ts` for
-places and metrics. Pictures can be prepared (`src/picture.ts`), loaded (`src/data/pictures.ts`), chosen
-and shown (`PicturePicker.vue` and `Avatar.vue` in `src/components/`), but no page uses this yet.
-
-Approving an account in the app doesn't work with these rules yet: it must also link a player, which
-the app can't do so far. Removing access works.
+navigation bar and a menu. Players can be listed, added and edited, with a picture, and the admin
+links each account to a player. The landing page is a temporary start page. Games, plays and
+sessions have no pages yet, only a foundation: `firestore.rules`, the types in
+`src/data/types.ts`, local test data, and `src/scoring.ts` for places and metrics.
 
 ## Access
 
 - People sign in with Google (`src/account.ts`) and get a `members/{uid}` document with role
-  `pending`. An admin approves them in the app (`src/MemberList.vue`), which makes them `player`.
+  `pending`. An admin approves them in the app (`src/MemberList.vue`), which makes them `player` and
+  links them to a player.
 - Everyone else sees nothing. An account is not the same as a player in a game: people can play
   without one.
 - Approved people see the name and picture of everyone in the app. They can add and edit games,
@@ -111,6 +108,8 @@ can't run it, say so and ask the owner to.
   `src/routes.ts`; its links in the navigation and menu then appear by themselves.
 - **Text:** everything on screen is in Dutch (Belgium), informal, and lives in `src/text.ts`. Code,
   comments and commits are in English.
+- **Lists:** follow a collection with `liveList()` (`src/data/live.ts`), wrap it in `LiveContent.vue`,
+  and use the `.list` and `.row` styles in `src/app.css`: compact rows, not a card per item.
 - **Offline:** `src/sw.js` is a template. `vite.config.js` fills in the version and file list at
   build time. Don't load code with `import()`: a tab left open during an update would fail.
 - **Browser storage:** all projects on `kwintenbuytaert.github.io` share it. Prefix every key and
