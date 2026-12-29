@@ -10,14 +10,22 @@ export class SaveError extends Error {}
  * offline. Do all reads in `work` before the first write; it can run more than once.
  * Errors that `work` throws itself reach the caller unchanged.
  */
-export async function save<T>(work: (transaction: Transaction) => Promise<T>): Promise<T> {
+export function save<T>(work: (transaction: Transaction) => Promise<T>): Promise<T> {
+  return online(() => runTransaction(db, work))
+}
+
+/**
+ * For anything that needs the server, such as reading what a later write depends on. Has the same
+ * errors as `save()`; `failed` is the message when the reason is unknown.
+ */
+export async function online<T>(work: () => Promise<T>, failed = text.save.failed): Promise<T> {
   if (!navigator.onLine) throw new SaveError(text.save.offline)
   try {
-    return await runTransaction(db, work)
+    return await work()
   } catch (error) {
     if (!(error instanceof FirestoreError)) throw error
-    console.error('Could not save', error)
-    throw new SaveError(saveMessage(error.code))
+    console.error('Could not reach Firestore', error)
+    throw new SaveError(saveMessage(error.code, failed))
   }
 }
 
@@ -28,13 +36,13 @@ export function errorMessage(error: unknown) {
   return text.save.failed
 }
 
-function saveMessage(code: string) {
+function saveMessage(code: string, failed: string) {
   switch (code) {
     case 'unavailable':
       return text.save.unavailable
     case 'permission-denied':
       return text.save.denied
     default:
-      return text.save.failed
+      return failed
   }
 }

@@ -2,6 +2,8 @@ import { doc, getDoc, serverTimestamp, type Transaction } from 'firebase/firesto
 import { account } from '../account'
 import { db } from '../firebase'
 import type { Picture } from '../picture'
+import { text } from '../text'
+import { SaveError } from './save'
 
 // Players and games have a small picture in their own document, and the large one in a document
 // below it. These functions keep both in step.
@@ -54,6 +56,27 @@ export function updateWithPicture(
   transaction.update(record, { ...fields, thumbnail: picture?.thumbnail ?? '' })
   if (picture) transaction.set(fullPicture(kind, id), { dataUrl: picture.full })
   else transaction.delete(fullPicture(kind, id)) // also fine if there is none
+}
+
+/**
+ * Deletes a player with their picture. `stayId` gets that picture if they have none. Reads before it
+ * writes, so call it before any other write in the transaction.
+ */
+export async function mergePlayerPictures(transaction: Transaction, goneId: string, stayId: string) {
+  const kind = 'players'
+  const [gone, stay, full] = await Promise.all(
+    [doc(db, kind, goneId), doc(db, kind, stayId), fullPicture(kind, goneId)].map((record) =>
+      transaction.get(record),
+    ),
+  )
+  if (!stay.exists()) throw new SaveError(text.players.notFound) // merged the other way around meanwhile
+  const thumbnail = gone.data()?.thumbnail
+  if (thumbnail && !stay.data()?.thumbnail) {
+    transaction.update(stay.ref, { thumbnail })
+    if (full.exists()) transaction.set(fullPicture(kind, stayId), full.data())
+  }
+  transaction.delete(full.ref) // also fine if there is none
+  transaction.delete(gone.ref)
 }
 
 function fullPicture(kind: Kind, id: string) {

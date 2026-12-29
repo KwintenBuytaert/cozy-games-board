@@ -2,7 +2,6 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { Player } from '../data/types'
 import { text } from '../text'
-import Avatar from './Avatar.vue'
 import ModalDialog from './ModalDialog.vue'
 import PlayerForm from './PlayerForm.vue'
 import PlayerSearch from './PlayerSearch.vue'
@@ -48,12 +47,7 @@ defineExpose({ open, dirty: computed(() => isOpen.value && !!form.value?.dirty) 
   >
     <template v-if="isOpen && others.length">
       <PlayerSourceChoice v-model="source" />
-      <PlayerSearch v-if="source === 'existing'" v-slot="{ player }" :players="others">
-        <button type="button" class="row" @click="added(player.id)">
-          <Avatar kind="player" :id="player.id" :name="player.name" :thumbnail="player.thumbnail" size="s" />
-          <span class="grow">{{ player.name }}</span>
-        </button>
-      </PlayerSearch>
+      <PlayerSearch v-if="source === 'existing'" :players="others" @choose="added" />
     </template>
     <!-- Stays after closing, so a player that was still being saved gets added too. -->
     <PlayerForm

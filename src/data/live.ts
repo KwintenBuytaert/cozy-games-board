@@ -90,6 +90,6 @@ function follow<T>(
   return list
 }
 
-function toItem<T>(snapshot: DocumentSnapshot) {
+export function toItem<T>(snapshot: DocumentSnapshot) {
   return { ...snapshot.data(), id: snapshot.id } as T
 }
