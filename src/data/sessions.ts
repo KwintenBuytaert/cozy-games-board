@@ -222,6 +222,20 @@ export async function addParticipants(sessionId: string, playerIds: string[]) {
   }
 }
 
+/** Adds yourself, with the code of an invite link. */
+export async function joinSession(sessionId: string, code: string) {
+  const { playerId } = account
+  await save(async (transaction) => {
+    const participant = await transaction.get(participantDoc(sessionId, playerId))
+    if (participant.exists()) return
+    const invite = await transaction.get(doc(db, 'sessions', sessionId, 'invites', code))
+    if (!invite.exists()) throw new SaveError(text.invite.ended)
+    addParticipant(transaction, participant.ref, code) // the rules check the code
+  })
+  // The listener says the same a moment later. Until then another session would be shown.
+  ownParticipations.set(`sessions/${sessionId}/participants/${playerId}`, true)
+}
+
 /** Only for someone without plays. */
 export function removeParticipant(sessionId: string, playerId: string) {
   return save(async (transaction) => {
@@ -236,8 +250,9 @@ function participantDoc(sessionId: string, playerId: string) {
   return doc(db, 'sessions', sessionId, 'participants', playerId)
 }
 
-function addParticipant(transaction: Transaction, participant: DocumentReference) {
+function addParticipant(transaction: Transaction, participant: DocumentReference, invite?: string) {
   transaction.set(participant, {
+    ...(invite && { invite }),
     addedBy: account.uid,
     addedAt: serverTimestamp(),
     ...emptyMetrics(),

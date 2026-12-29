@@ -2,9 +2,11 @@
 import { computed, useTemplateRef } from 'vue'
 import { account, signOut } from './account'
 import InstallButton from './components/InstallButton.vue'
+import InviteButton from './components/InviteButton.vue'
 import ModalDialog from './components/ModalDialog.vue'
 import ThemeButton from './components/ThemeButton.vue'
 import { waitingMembers } from './data/members'
+import { currentSession } from './data/sessions'
 import { availableLinks, markCurrent } from './routes'
 import { text } from './text'
 
@@ -47,6 +49,7 @@ defineExpose({
         </a>
       </li>
     </ul>
+    <InviteButton v-if="currentSession" :session="currentSession" />
     <InstallButton />
     <ThemeButton />
     <div class="account">

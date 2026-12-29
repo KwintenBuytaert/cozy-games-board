@@ -51,6 +51,10 @@ refers to a player ID must be added to the merge.
   edit all of them.
 - Sessions are private. Everyone in a session can add players to it, and log, correct or delete
   its plays. Someone who is not in it sees only its name and dates. The admin sees and manages all.
+- An invite link (`src/data/invites.ts`, `JoinSessionPage.vue`) lets approved people add themselves to a
+  session. It holds a secret code, works until someone in the session turns it off, and never replaces
+  the approval by the admin: a new person signs in, waits, and can then join. Joining opens their own profile, to
+  choose a name and picture.
 - The first admin was set by hand in the Firebase console. The app can't make admins.
 - Sign in with a popup, never a redirect: redirects break because the app runs on `github.io`
   and not on the Firebase domain.

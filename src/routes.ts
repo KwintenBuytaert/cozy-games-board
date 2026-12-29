@@ -7,6 +7,7 @@ import EditPlayerPage from './pages/EditPlayerPage.vue'
 import EditSessionPage from './pages/EditSessionPage.vue'
 import GamePage from './pages/GamePage.vue'
 import GamesPage from './pages/GamesPage.vue'
+import JoinSessionPage from './pages/JoinSessionPage.vue'
 import LeaderboardPage from './pages/LeaderboardPage.vue'
 import LogPlayPage from './pages/LogPlayPage.vue'
 import MergePlayersPage from './pages/MergePlayersPage.vue'
@@ -51,6 +52,7 @@ export const routes: PageRoute[] = [
   { name: 'session', path: '/sessies/:id', component: SessionPage },
   { name: 'edit-session', path: '/sessies/:id/bewerken', component: EditSessionPage },
   { name: 'add-session-players', path: '/sessies/:id/spelers', component: AddSessionPlayersPage },
+  { name: 'join-session', path: '/uitnodiging/:session/:code', component: JoinSessionPage },
   { name: 'admin', path: '/beheer', component: MemberList, adminOnly: true },
   { name: 'recalculate', path: '/beheer/herberekenen', component: RecalculatePage, adminOnly: true },
   { name: 'merge-players', path: '/beheer/samenvoegen', component: MergePlayersPage, adminOnly: true },

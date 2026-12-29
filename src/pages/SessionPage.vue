@@ -2,6 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import Avatar from '../components/Avatar.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import InviteButton from '../components/InviteButton.vue'
 import LiveContent from '../components/LiveContent.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { players } from '../data/players'
@@ -67,7 +68,10 @@ async function remove(player: Player) {
             {{ text.sessions.players }}
             <span v-if="participants.items.length" class="count">{{ participants.items.length }}</span>
           </h2>
-          <a class="button" :href="`#/sessies/${id}/spelers`">{{ text.sessions.addPlayers }}</a>
+          <div class="actions">
+            <InviteButton :session />
+            <a class="button" :href="`#/sessies/${id}/spelers`">{{ text.sessions.addPlayers }}</a>
+          </div>
         </div>
         <LiveContent :list="participants">
           <LiveContent :list="players">
@@ -110,6 +114,12 @@ async function remove(player: Player) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
