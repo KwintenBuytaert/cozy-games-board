@@ -28,6 +28,9 @@ plays at a time. Those lists aren't live: raise `playChanges` after writing play
 Searching on a game or player needs the indexes of `firestore.indexes.json` in the Firebase console.
 The leaderboard ranks the players of the current session, also for a single game: `src/leaderboard.ts`
 has the metrics and the sorting.
+A player's page shows their metrics, relations (`src/relations.ts`: nemesis, squire and who they played
+with most) and own history in the current session. The figures come from the participant document that is
+already loaded, so they cost no extra reads.
 The menu and the sign-in screen have an install button (`src/install.ts`).
 
 ## Access

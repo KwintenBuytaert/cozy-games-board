@@ -137,6 +137,28 @@ export const text = {
     editTitle: 'Speler bewerken',
     nameExists: (name: string) => `Er is al een speler met de naam ${name}. Je kunt toch bewaren.`,
   },
+  profile: {
+    notInSession: 'Speelt niet mee in deze sessie.',
+    // `who` is the name of the player on this page, or "jij".
+    relations: {
+      playedWith: {
+        title: 'Vaakst samen',
+        count: (count: number, _who: string) => `${count} keer samen gespeeld`,
+        none: 'Nog met niemand samen gespeeld',
+      },
+      lostTo: {
+        title: 'Nemesis',
+        count: (count: number, _who: string) => `${count} keer van verloren`,
+        none: 'Nog geen nemesis',
+      },
+      assistedBy: {
+        title: 'Schildknaap',
+        count: (count: number, who: string) => `${count} keer laatste toen ${who} won`,
+        none: 'Nog geen schildknaap',
+      },
+    },
+    others: (count: number) => `en ${count} ${count === 1 ? 'andere' : 'anderen'}`,
+  },
   games: {
     title: 'Spellen',
     new: 'Spel toevoegen',
@@ -307,6 +329,7 @@ export const text = {
     choose: 'Foto kiezen',
     change: 'Andere foto kiezen',
     remove: 'Foto verwijderen',
+    enlarge: (name: string) => `Foto van ${name} vergroten`,
     busy: 'Foto verwerken…',
     unusable: 'Deze foto kan niet gebruikt worden. Kies een andere, liefst een JPEG of PNG.',
   },
