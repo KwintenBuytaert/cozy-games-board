@@ -1,14 +1,19 @@
 import type { Component } from 'vue'
 import { account } from './account'
 import MemberList from './MemberList.vue'
+import AddSessionPlayersPage from './pages/AddSessionPlayersPage.vue'
 import EditGamePage from './pages/EditGamePage.vue'
 import EditPlayerPage from './pages/EditPlayerPage.vue'
+import EditSessionPage from './pages/EditSessionPage.vue'
 import GamePage from './pages/GamePage.vue'
 import GamesPage from './pages/GamesPage.vue'
 import NewGamePage from './pages/NewGamePage.vue'
 import NewPlayerPage from './pages/NewPlayerPage.vue'
+import NewSessionPage from './pages/NewSessionPage.vue'
 import PlayerPage from './pages/PlayerPage.vue'
 import PlayersPage from './pages/PlayersPage.vue'
+import SessionPage from './pages/SessionPage.vue'
+import SessionsPage from './pages/SessionsPage.vue'
 import StartPage from './pages/StartPage.vue'
 
 export interface PageRoute {
@@ -30,6 +35,11 @@ export const routes: PageRoute[] = [
   { name: 'new-game', path: '/spellen/nieuw', component: NewGamePage },
   { name: 'game', path: '/spellen/:id', component: GamePage },
   { name: 'edit-game', path: '/spellen/:id/bewerken', component: EditGamePage },
+  { name: 'sessions', path: '/sessies', component: SessionsPage },
+  { name: 'new-session', path: '/sessies/nieuw', component: NewSessionPage },
+  { name: 'session', path: '/sessies/:id', component: SessionPage },
+  { name: 'edit-session', path: '/sessies/:id/bewerken', component: EditSessionPage },
+  { name: 'add-session-players', path: '/sessies/:id/spelers', component: AddSessionPlayersPage },
   { name: 'admin', path: '/beheer', component: MemberList, adminOnly: true },
 ]
 
